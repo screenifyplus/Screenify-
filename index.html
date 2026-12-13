@@ -13,6 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js" crossorigin="anonymous"></script>
 
 <style>
 :root {
@@ -159,7 +160,7 @@ a { text-decoration: none; color: inherit; }
 .cont-title { font-weight:700; font-size:0.95rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .cont-ep { font-size:0.8rem; color:var(--text-muted); }
 .cont-prog-bar { height:3px; background:rgba(255,255,255,0.1); border-radius:2px; margin-top:8px; overflow:hidden; }
-.cont-prog-fill { height:100%; background:var(--accent); border-radius:2px; width:40%; }
+.cont-prog-fill { height:100%; background:var(--accent); border-radius:2px; width:0%; transition:width .4s; }
 .cont-remove-btn { position:absolute; top:8px; right:8px; width:28px; height:28px; border-radius:50%; background:rgba(0,0,0,0.7); color:#fff; border:1px solid rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; opacity:0; z-index:5; }
 .cont-card:hover .cont-remove-btn { opacity:1; }
 .cont-play-btn { background:rgba(255,255,255,0.95); color:#000; border-radius:50%; width:40px; height:40px; display:flex; align-items:center; justify-content:center; transform: translateY(10px); transition: 0.3s; }
@@ -214,7 +215,7 @@ a { text-decoration: none; color: inherit; }
 #page-moments::-webkit-scrollbar { display: none; }
 .moment-slide { height: 100vh; width: 100vw; position: relative; scroll-snap-align: start; overflow: hidden; background: #000; }
 .moment-vid-wrap { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 100vw; height: 56.25vw; min-height: 100vh; min-width: 177.77vh; pointer-events: none; z-index: 1; }
-.moment-vid-wrap iframe { width: 100%; height: 100%; border: none; }
+.moment-vid-wrap img { width: 100%; height: 100%; border: none; object-fit: cover; }
 .moment-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.1) 40%, rgba(0,0,0,0.6) 100%); z-index: 2; display: flex; flex-direction: column; justify-content: flex-end; padding: 100px 5% 40px; pointer-events: none; }
 .moment-meta { pointer-events: auto; max-width: 800px; }
 .moment-title { font-family: var(--font-head); font-size: clamp(2.5rem, 6vw, 4rem); margin-bottom: 12px; text-shadow: 0 4px 20px rgba(0,0,0,0.9); }
@@ -241,7 +242,6 @@ a { text-decoration: none; color: inherit; }
 .player-topbar { position: absolute; top: 0; left: 0; right: 0; padding: 16px; background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent); display: flex; align-items: center; gap: 12px; z-index: 9; }
 .player-close { background: rgba(0,0,0,0.6); color: #fff; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 1px solid rgba(255,255,255,0.1); }
 .player-title-bar { font-family:var(--font-head); font-size:1rem; font-weight:700; opacity:0.9; }
-#player-iframe, #trailer-iframe { width: 100%; height: 100%; border: none; background: #000; }
 
 .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(12px); z-index: 4000; align-items: center; justify-content: center; padding: 20px; opacity: 0; }
 .modal-overlay.on { display: flex; opacity: 1; }
@@ -309,6 +309,121 @@ a { text-decoration: none; color: inherit; }
   .ip-btn-icon { flex: 1; padding: 0 4px; font-size: 0.8rem; height: 48px; min-width: 0; gap: 6px; } 
   
   .cast-page-header { flex-direction: column; align-items: center; text-align: center; padding-top: 80px; }
+}
+
+/* ═══════════ SCREENIFY+ NATIVE PLAYER ═══════════ */
+.player-modal { position: fixed; inset: 0; background: #000; z-index: 9999; display: none; }
+.player-modal.on { display: block; }
+#pf-stage { position: absolute; inset: 0; background: #000; overflow: hidden; }
+#pf-stage.ui { cursor: default; }
+#pf-stage:not(.ui):not(.touch) { cursor: none; }
+#pf-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+.pf-poster { position: absolute; inset: 0; background: #000 center/cover no-repeat; opacity: .4; transition: opacity .7s; pointer-events: none; }
+.pf-poster.hide { opacity: 0; }
+.pf-grad { position: absolute; left: 0; right: 0; pointer-events: none; opacity: 0; transition: opacity .35s; z-index: 5; }
+.pf-grad-t { top: 0; height: 130px; background: linear-gradient(to bottom, rgba(0,0,0,.8), transparent); }
+.pf-grad-b { bottom: 0; height: 220px; background: linear-gradient(to top, rgba(0,0,0,.88), transparent); }
+#pf-stage.ui .pf-grad { opacity: 1; }
+
+#pf-top { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 14px; padding: 18px 22px; transform: translateY(-110%); transition: transform .35s cubic-bezier(.16,1,.3,1); z-index: 10; }
+#pf-stage.ui #pf-top { transform: none; }
+.pf-ib { width: 44px; height: 44px; border-radius: 50%; background: rgba(15,15,18,.6); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.12); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: .2s; cursor: pointer; }
+.pf-ib:hover { background: var(--accent); border-color: var(--accent); }
+#pf-title-wrap { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+#pf-title { font-family: var(--font-head); font-weight: 700; font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; }
+#pf-sub { font-size: .75rem; color: var(--text-muted); font-weight: 600; }
+#pf-srcbadge { margin-left: auto; background: rgba(255,42,64,.16); border: 1px solid rgba(255,42,64,.35); color: var(--accent); font-size: .68rem; font-weight: 800; letter-spacing: 1px; padding: 6px 13px; border-radius: 100px; text-transform: uppercase; white-space: nowrap; }
+
+#pf-bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 22px 16px; transform: translateY(110%); transition: transform .35s cubic-bezier(.16,1,.3,1); z-index: 10; }
+#pf-stage.ui #pf-bottom { transform: none; }
+#pf-seek { position: relative; height: 22px; display: flex; align-items: center; cursor: pointer; touch-action: none; }
+#pf-track { position: relative; width: 100%; height: 4px; border-radius: 4px; background: rgba(255,255,255,.18); transition: height .15s; overflow: visible; }
+#pf-seek:hover #pf-track, #pf-seek.drag #pf-track { height: 6px; }
+#pf-seek-buf { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(255,255,255,.3); border-radius: 4px; width: 0%; }
+#pf-seek-play { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, var(--accent), #ff6b50); border-radius: 4px; width: 0%; }
+#pf-thumb { position: absolute; top: 50%; left: 0%; width: 14px; height: 14px; border-radius: 50%; background: #fff; transform: translate(-50%,-50%) scale(0); transition: transform .15s; box-shadow: 0 2px 10px rgba(0,0,0,.6); pointer-events: none; z-index: 3; }
+#pf-seek:hover #pf-thumb, #pf-seek.drag #pf-thumb { transform: translate(-50%,-50%) scale(1); }
+#pf-bubble { position: absolute; bottom: 26px; transform: translateX(-50%); background: rgba(10,10,14,.92); border: 1px solid rgba(255,255,255,.15); padding: 5px 11px; border-radius: 8px; font-size: .78rem; font-weight: 700; display: none; pointer-events: none; white-space: nowrap; color: #fff; }
+#pf-ctl { display: flex; align-items: center; gap: 4px; margin-top: 4px; }
+.pf-btn { width: 42px; height: 42px; border-radius: 12px; color: #fff; display: flex; align-items: center; justify-content: center; transition: .2s; flex-shrink: 0; cursor: pointer; }
+.pf-btn:hover { background: rgba(255,255,255,.12); }
+.pf-btn svg { width: 22px; height: 22px; }
+#pf-time { font-size: .85rem; font-weight: 700; color: #fff; margin-left: 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#pf-time .pf-dim { color: var(--text-muted); }
+#pf-spacer { flex: 1; }
+#pf-volbox { display: flex; align-items: center; }
+#pf-vol { width: 0; opacity: 0; height: 4px; -webkit-appearance: none; appearance: none; background: rgba(255,255,255,.3); border-radius: 4px; outline: none; transition: width .25s, opacity .25s, margin .25s; cursor: pointer; }
+#pf-volbox:hover #pf-vol, #pf-vol:focus { width: 88px; opacity: 1; margin: 0 10px; }
+#pf-vol::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+#pf-vol::-moz-range-thumb { width: 12px; height: 12px; border: none; border-radius: 50%; background: #fff; }
+.pf-q { min-width: 46px; height: 34px; padding: 0 12px; border-radius: 100px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.15); color: #fff; font-size: .75rem; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: .2s; }
+.pf-q:hover { background: rgba(255,255,255,.22); }
+
+.pf-pop { position: absolute; right: 22px; bottom: 92px; background: rgba(12,12,16,.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; padding: 10px; min-width: 240px; max-height: 46vh; overflow-y: auto; display: none; z-index: 25; }
+.pf-pop.open { display: block; animation: pfPop .22s cubic-bezier(.16,1,.3,1); }
+@keyframes pfPop { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.pf-pop-h { font-size: .68rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted); font-weight: 800; padding: 8px 12px 6px; }
+.pf-pop-i { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; color: #fff; font-size: .85rem; font-weight: 600; cursor: pointer; transition: .15s; }
+.pf-pop-i:hover { background: rgba(255,255,255,.08); }
+.pf-pop-i.on { color: var(--accent); background: rgba(255,42,64,.12); }
+.pf-pop-i small { margin-left: auto; color: var(--text-muted); font-size: .68rem; }
+.pf-pop-div { height: 1px; background: rgba(255,255,255,.08); margin: 8px 6px; }
+
+#pf-eppanel { min-width: 360px; max-width: 94vw; padding-bottom: 10px; }
+#pf-ep-season { width: 100%; margin: 2px 2px 10px; padding: 10px 12px; font-size: .9rem; }
+.pf-ep-item { display: flex; gap: 12px; padding: 9px; border-radius: 12px; cursor: pointer; transition: .15s; align-items: center; }
+.pf-ep-item:hover { background: rgba(255,255,255,.07); }
+.pf-ep-item.on { background: rgba(255,42,64,.14); box-shadow: inset 0 0 0 1px rgba(255,42,64,.4); }
+.pf-ep-item.on .pf-ep-name { color: var(--accent); }
+.pf-ep-thumb { width: 96px; aspect-ratio: 16/9; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: #16161b; }
+.pf-ep-name { font-weight: 700; font-size: .85rem; color: #fff; margin-bottom: 3px; }
+.pf-ep-ov { font-size: .72rem; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; }
+.pf-loadrow { padding: 12px 12px 14px; color: var(--text-muted); font-size: .85rem; font-weight: 600; }
+#pf-video::cue { background: rgba(0,0,0,.6); font-size: 1.05em; text-shadow: 0 1px 4px rgba(0,0,0,.9); }
+
+#pf-spinner { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: rgba(0,0,0,.45); z-index: 30; }
+.pf-ring { width: 52px; height: 52px; border-radius: 50%; border: 3px solid rgba(255,255,255,.15); border-top-color: var(--accent); animation: pfSpinAn .8s linear infinite; }
+@keyframes pfSpinAn { to { transform: rotate(360deg); } }
+#pf-status { font-size: .85rem; color: rgba(255,255,255,.75); font-weight: 600; text-align: center; padding: 0 20px; }
+
+#pf-osd { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%) scale(.9); background: rgba(12,12,16,.85); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.12); padding: 14px 28px; border-radius: 100px; font-weight: 800; font-size: 1.05rem; color: #fff; opacity: 0; transition: .25s; pointer-events: none; z-index: 40; }
+#pf-osd.show { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+
+#pf-bigplay { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 84px; height: 84px; border-radius: 50%; background: rgba(15,15,18,.65); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; color: #fff; z-index: 15; transition: .25s; cursor: pointer; }
+#pf-bigplay:hover { background: var(--accent); border-color: var(--accent); transform: translate(-50%,-50%) scale(1.08); }
+#pf-bigplay.hide { opacity: 0; pointer-events: none; }
+
+.pf-ripple { position: absolute; top: 50%; width: 110px; height: 110px; border-radius: 50%; background: rgba(255,255,255,.14); display: flex; align-items: center; justify-content: center; color: #fff; opacity: 0; pointer-events: none; z-index: 12; transform: translateY(-50%) scale(.6); }
+.pf-ripple.go { animation: pfRip .45s ease-out; }
+@keyframes pfRip { 0% { opacity: .9; transform: translateY(-50%) scale(.5); } 100% { opacity: 0; transform: translateY(-50%) scale(1.25); } }
+#pf-rip-l { left: 12%; }
+#pf-rip-r { right: 12%; }
+
+.pf-panel { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); background: rgba(12,12,16,.96); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,.12); border-radius: 20px; padding: 28px; width: min(430px, 88vw); text-align: center; z-index: 50; display: none; }
+.pf-panel.on { display: block; animation: pfPop .3s cubic-bezier(.16,1,.3,1); }
+.pf-panel h3 { font-family: var(--font-head); font-size: 1.25rem; margin-bottom: 10px; color: #fff; }
+.pf-panel p { color: var(--text-muted); font-size: .9rem; line-height: 1.55; margin-bottom: 20px; }
+#pf-ringwrap { position: relative; width: 74px; height: 74px; margin: 0 auto 18px; border-radius: 50%; }
+#pf-cring { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--accent) 0%, rgba(255,255,255,.12) 0); }
+#pf-cnum { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.35rem; color: #fff; }
+.pf-dot { width: 9px; height: 9px; border-radius: 50%; background: #555; display: inline-block; flex-shrink: 0; }
+.pf-dot.on { background: #2dff8e; box-shadow: 0 0 10px rgba(45,255,142,.6); }
+.pf-dot.off { background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+
+@media (max-width: 768px) {
+  #pf-top { padding: 12px 14px; }
+  #pf-bottom { padding: 6px 12px 12px; }
+  .pf-btn { width: 38px; height: 38px; }
+  .pf-btn svg { width: 20px; height: 20px; }
+  #pf-time { font-size: .72rem; margin-left: 4px; }
+  #pf-vol { display: none !important; }
+  #pf-b10, #pf-f10, #pf-pip { display: none !important; }
+  #pf-eppanel { min-width: 0; }
+  #pf-srcbadge { display: none; }
+  #pf-bigplay { width: 68px; height: 68px; }
+  .pf-pop { right: 12px; left: 12px; bottom: 70px; }
+  #pf-title { font-size: .92rem; }
+  .pf-panel { padding: 22px; }
 }
 </style>
 </head>
@@ -401,8 +516,39 @@ a { text-decoration: none; color: inherit; }
 <main id="page-settings" class="page-container" style="padding: 100px 5% 160px; max-width: 800px; margin: 0 auto;">
   <h1 style="font-family: var(--font-head); font-size: 3rem; margin-bottom: 30px;">Settings</h1>
   <div class="settings-glass-panel">
-    <h3 style="margin-bottom:20px;">Playback Server</h3>
-    <select id="pm-server-sel" class="season-sel" style="width:100%; padding: 14px; font-size:1rem;"></select>
+    <h3 style="margin-bottom:8px;">Playback Sources</h3>
+    <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:16px;">Everything streams directly from Screenify+ — no third-party embeds, no redirects. Subtitles are fetched from OpenSubtitles.</p>
+    <div class="settings-row" style="margin-bottom:12px;">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <span id="src-g-dot" class="pf-dot"></span>
+        <div><div style="font-weight:700;">Screenify+ Global</div><div style="font-size:0.78rem; color:var(--text-muted);" id="src-g-ver">checking…</div></div>
+      </div>
+      <button class="modal-btn-secondary" style="width:auto; padding:10px 18px; margin:0;" onclick="srcCheck(true)">Check</button>
+    </div>
+    <div class="settings-row" style="margin-bottom:12px;">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <span id="src-a-dot" class="pf-dot"></span>
+        <div><div style="font-weight:700;">Screenify+ Arabic &amp; Turkish</div><div style="font-size:0.78rem; color:var(--text-muted);" id="src-a-ver">checking…</div></div>
+      </div>
+    </div>
+    <div class="settings-row" style="margin-bottom:12px;">
+      <div style="font-weight:700;">Preferred quality</div>
+      <select id="pf-prefq" class="season-sel" onchange="localStorage.setItem('lwa_hdhub_q',this.value);toast('Saved')">
+        <option value="auto">Auto — highest first</option>
+        <option value="2160">2160p (4K)</option>
+        <option value="1080">1080p</option>
+        <option value="720">720p</option>
+      </select>
+    </div>
+    <div class="settings-row">
+      <div style="font-weight:700;">Preferred subtitles</div>
+      <select id="pf-prefsub" class="season-sel" onchange="localStorage.setItem('lwa_pf_sublang',this.value);toast('Saved')">
+        <option value="en">English</option>
+        <option value="ara">Arabic</option>
+        <option value="tur">Turkish</option>
+        <option value="off">Off</option>
+      </select>
+    </div>
   </div>
   <div class="settings-glass-panel">
     <h3 style="margin-bottom:8px;">Homepage Layout</h3>
@@ -453,8 +599,76 @@ a { text-decoration: none; color: inherit; }
   <div style="padding: 20px 5%;"><h3 style="font-family:var(--font-head); margin-bottom:16px;">Known For</h3><div class="search-results-grid" id="cp-credits"></div></div>
 </div>
 
-<div class="player-modal" id="trailer-modal"><div class="player-topbar"><button class="player-close" onclick="closeTrailer()"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button><span class="player-title-bar">Official Trailer</span></div><iframe id="trailer-iframe" allowfullscreen allow="autoplay"></iframe></div>
-<div class="player-modal" id="player-modal"><div class="player-topbar"><button class="player-close" onclick="closePlayer()"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button><span class="player-title-bar" id="player-title-bar"></span></div><iframe id="player-iframe" allowfullscreen allow="autoplay; fullscreen"></iframe></div>
+<div class="player-modal" id="player-modal">
+  <div id="pf-stage">
+    <video id="pf-video" playsinline webkit-playsinline preload="auto"></video>
+    <div class="pf-poster" id="pf-poster"></div>
+    <div class="pf-grad pf-grad-t"></div>
+    <div class="pf-grad pf-grad-b"></div>
+
+    <button id="pf-bigplay" class="hide" onclick="pfTogglePlay()"><svg width="34" height="34" fill="currentColor" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg></button>
+
+    <div class="pf-ripple" id="pf-rip-l"><svg width="30" height="30" fill="currentColor" viewBox="0 0 24 24"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/></svg></div>
+    <div class="pf-ripple" id="pf-rip-r"><svg width="30" height="30" fill="currentColor" viewBox="0 0 24 24"><path d="M13 6v12l8.5-6L13 6zM12.5 12L4 6v12l8.5-6z"/></svg></div>
+
+    <div id="pf-top">
+      <button class="pf-ib" onclick="closePlayer()"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>
+      <div id="pf-title-wrap"><span id="pf-title"></span><span id="pf-sub"></span></div>
+      <span id="pf-srcbadge">Screenify+</span>
+    </div>
+
+    <div id="pf-bottom">
+      <div id="pf-seek">
+        <div id="pf-track"><div id="pf-seek-buf"></div><div id="pf-seek-play"></div></div>
+        <div id="pf-thumb"></div>
+        <div id="pf-bubble">0:00</div>
+      </div>
+      <div id="pf-ctl">
+        <button class="pf-btn" id="pf-play" onclick="pfTogglePlay()"></button>
+        <button class="pf-btn" id="pf-b10" onclick="pfDoSeek(-10,true)"></button>
+        <button class="pf-btn" id="pf-f10" onclick="pfDoSeek(10,true)"></button>
+        <button class="pf-btn" id="pf-nextbtn" style="display:none" onclick="pfGoNext()"><svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"/><rect x="17" y="4" width="2.6" height="16" rx="1"/></svg></button>
+        <div id="pf-volbox">
+          <button class="pf-btn" id="pf-mute" onclick="pfToggleMute()"></button>
+          <input id="pf-vol" type="range" min="0" max="1" step="0.01">
+        </div>
+        <div id="pf-time"><span id="pf-cur">0:00</span> <span class="pf-dim">/</span> <span class="pf-dim" id="pf-dur">0:00</span></div>
+        <div id="pf-spacer"></div>
+        <button class="pf-q" id="pf-ccbtn" onclick="pfPop('pf-subs')" style="display:none;font-size:.7rem;letter-spacing:1px;">CC</button>
+        <button class="pf-q" id="pf-abtn" onclick="pfPop('pf-audio')" style="display:none" title="Audio"><svg width="17" height="17" fill="currentColor" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 8a5 5 0 0 1 0 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19 5a9 9 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <button class="pf-q" id="pf-epsbtn" onclick="pfPop('pf-eppanel')" style="display:none" title="Episodes"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+        <button class="pf-q" id="pf-qbtn" onclick="pfPop('pf-menu')">HD</button>
+        <button class="pf-q" id="pf-sbtn" onclick="pfPop('pf-speed')">1x</button>
+        <button class="pf-btn" id="pf-pip" onclick="pfTogglePip()"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2.5"/><rect x="12" y="12" width="7" height="5" rx="1" fill="currentColor" stroke="none"/></svg></button>
+        <button class="pf-btn" id="pf-fs" onclick="pfToggleFull()"></button>
+      </div>
+    </div>
+
+    <div class="pf-pop" id="pf-menu"></div>
+    <div class="pf-pop" id="pf-speed"></div>
+    <div class="pf-pop" id="pf-subs"></div>
+    <div class="pf-pop" id="pf-audio"></div>
+    <div class="pf-pop" id="pf-eppanel"></div>
+
+    <div id="pf-spinner"><div class="pf-ring"></div><div id="pf-status">Connecting…</div></div>
+    <div id="pf-osd"></div>
+
+    <div class="pf-panel" id="pf-error">
+      <h3 id="pf-err-title">Playback unavailable</h3>
+      <p id="pf-err-msg"></p>
+      <button class="modal-btn-primary" onclick="pfRetry()">Retry now</button>
+      <button class="modal-btn-secondary" onclick="closePlayer()" style="margin-top:10px;">Close</button>
+    </div>
+
+    <div class="pf-panel" id="pf-next">
+      <h3>Next episode</h3>
+      <p id="pf-next-title"></p>
+      <div id="pf-ringwrap"><div id="pf-cring"></div><div id="pf-cnum">5</div></div>
+      <button class="modal-btn-primary" onclick="pfGoNext()">Play now</button>
+      <button class="modal-btn-secondary" onclick="pfCancelNext()" style="margin-top:10px;">Cancel</button>
+    </div>
+  </div>
+</div>
 
 <div class="search-overlay" id="search-overlay">
   <button class="search-close" onclick="closeSearchPage()"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
@@ -478,15 +692,683 @@ a { text-decoration: none; color: inherit; }
 const KEY='8265bd1679663a7ea12ac168da84d2e8',B='https://api.themoviedb.org/3';
 const SM='https://image.tmdb.org/t/p/w342',MD='https://image.tmdb.org/t/p/w500',LG='https://image.tmdb.org/t/p/w1280',FACE='https://image.tmdb.org/t/p/w185',COL='ff2a40';
 
-const SERVERS = { 
-  vidking: {label:'VidKing',movie:id=>`https://www.vidking.net/embed/movie/${id}?color=${COL}&autoPlay=true`,tv:(id,s,e)=>`https://www.vidking.net/embed/tv/${id}/${s}/${e}?color=${COL}&autoPlay=true`}, 
-  vidsrccc: {label:'VidSrc CC',movie:id=>`https://vidsrc.cc/v2/embed/movie/${id}?autoPlay=true`,tv:(id,s,e)=>`https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}?autoPlay=true`},
-  vidsrcme: {label:'VidSrc.me',movie:id=>`https://vidsrc.me/embed/movie?tmdb=${id}`,tv:(id,s,e)=>`https://vidsrc.me/embed/tv?tmdb=${id}&season=${s}&episode=${e}`},
-  vidsrcpro: {label:'VidSrc.pro',movie:id=>`https://vidsrc.pro/embed/movie/${id}`,tv:(id,s,e)=>`https://vidsrc.pro/embed/tv/${id}/${s}/${e}`},
-  superembed: {label:'SuperEmbed',movie:id=>`https://multiembed.mov/directstream.php?video_id=${id}&tmdb=1`,tv:(id,s,e)=>`https://multiembed.mov/directstream.php?video_id=${id}&tmdb=1&s=${s}&e=${e}`},
-  autoembed: {label:'AutoEmbed',movie:id=>`https://player.autoembed.cc/embed/movie/${id}`,tv:(id,s,e)=>`https://player.autoembed.cc/embed/tv/${id}/${s}/${e}`},
-  cinesrc: {label:'CineSrc',movie:id=>`https://cinesrc.st/embed/movie/${id}`,tv:(id,s,e)=>`https://cinesrc.st/embed/tv/${id}?s=${s}&e=${e}`} 
-};
+/* ═══════════ SCREENIFY+ SOURCES (direct streams, no embeds) ═══════════ */
+const HDHUB='https://hdhub.thevolecitor.qzz.io/eyJ0b3Jib3giOiJ1bnNldCIsInF1YWxpdGllcyI6IjIxNjBwLDEwODBwLDcyMHAiLCJzb3J0IjoiZGVzYyJ9';   /* global movies & series */
+const TARBOOSH='https://tarboosh.wixct.cc';   /* Arabic & Turkish series */
+let srcGInfo=null, srcAInfo=null;
+function pfFetch(url,ms){ const c=new AbortController(); const t=setTimeout(()=>c.abort(),ms||15000); return fetch(url,{signal:c.signal}).finally(()=>clearTimeout(t)); }
+async function srcCheck(manual){
+  const gd=document.getElementById('src-g-dot'); if(!gd)return;
+  const gv=document.getElementById('src-g-ver'),ad=document.getElementById('src-a-dot'),av=document.getElementById('src-a-ver');
+  try{
+    if(!srcGInfo){ const r=await pfFetch(HDHUB+'/manifest.json',12000); srcGInfo=await r.json(); }
+    gv.textContent='v'+(srcGInfo.version||'?')+' · connected'; gd.className='pf-dot on'; if(manual)toast('Screenify+ connected');
+  }catch(e){ gv.textContent='unreachable'; gd.className='pf-dot off'; if(manual)toast('Global source unreachable'); }
+  try{
+    if(!srcAInfo){ const r=await pfFetch(TARBOOSH+'/manifest.json',12000); srcAInfo=await r.json(); }
+    av.textContent='v'+(srcAInfo.version||'?')+' · connected'; ad.className='pf-dot on';
+  }catch(e){ av.textContent='unreachable'; ad.className='pf-dot off'; }
+}
+function pfQOf(st){ const t=((st.name||'')+' '+(st.title||'')+' '+(st.description||''));
+  if(/(\b4K\b|2160p|UHD)/i.test(t))return 2160;
+  const m=t.match(/(\d{3,4})\s*p/i); return m?parseInt(m[1],10):0; }
+function pfAudioScore(st,kind){ /* 3 = web-safe audio (HLS/AAC), 0 = risky (AC3/DTS silences in many browsers) */
+  if(kind==='hls')return 3;
+  const d=((st.name||'')+' '+(st.title||'')+' '+(st.description||'')).toLowerCase();
+  if(/aac|he-?aac/.test(d))return 3;
+  if(/ddp|e-?ac-?3|ac-?3|dd[ ._-]?5|dd\+|dts|true-?hd|dolby|atmos/.test(d))return 0;
+  return 1; }
+function pfTagOf(st,kind){ if(kind==='hls')return 'HLS';
+  const d=((st.name||'')+' '+(st.title||'')+' '+(st.description||'')).toLowerCase();
+  if(/(x265|hevc|h\.?265|dolby.?vision|\bdv\b|hdr)/.test(d))return 'HEVC';
+  if(/(x264|avc1|h\.?264)/.test(d))return 'H.264';
+  return 'Direct'; }
+function pfHostScore(h){ return /pixeldrain\./.test(h)?1:2; }
+function pfClassify(u,host){
+  if(/\.m3u8(\?|#|$)/i.test(u))return 'hls';
+  if(/\.r2\.cloudflarestorage\.com$/.test(host))return 'file';
+  if(/(^|\.)pixeldrain\.(com|dev)$/.test(host)&&/\/(api\/)?file\//.test(u))return 'file';
+  if(/\.(mp4|m4v|webm|mov|mkv|avi|ts)(\?|#|$)/i.test(u))return 'file';
+  return null;   /* gateway pages (hubcloud ?id=, html) & junk are skipped */
+}
+const pfImdbCache={};
+async function pfImdbId(id,t){ const k=t+'/'+id; if(pfImdbCache[k]!==undefined)return pfImdbCache[k];
+  let v=''; try{ const j=await api(`/${t}/${id}/external_ids`); if(j&&j.imdb_id)v=String(j.imdb_id).replace(/^tt/,''); }catch(e){}
+  pfImdbCache[k]=v; return v; }
+async function fetchStreams(id,t,s,e){
+  const imdb=await pfImdbId(id,t);           /* tt ids unlock direct-file sources */
+  const sp=t==='tv'?`${s}:${e}`:'';
+  const paths=t==='tv'?[
+      HDHUB+`/stream/series/tmdb:${id}:${sp}.json`, HDHUB+`/stream/series/tt${imdb}:${sp}.json`,
+      TARBOOSH+`/stream/series/tmdb:${id}:${sp}.json`, TARBOOSH+`/stream/series/tt${imdb}:${sp}.json`]
+    :[
+      HDHUB+`/stream/movie/tmdb:${id}.json`, HDHUB+`/stream/movie/tt${imdb}.json`,
+      TARBOOSH+`/stream/movie/tmdb:${id}.json`, TARBOOSH+`/stream/movie/tt${imdb}.json`].filter(p=>imdb||!p.includes('/tt'));
+  const rs=await Promise.allSettled(paths.map(p=>pfFetch(p,20000).then(r=>{ if(!r.ok)throw new Error('addon '+r.status); return r.json(); })));
+  const all=[]; rs.forEach(x=>{ if(x.status==='fulfilled'&&x.value&&x.value.streams)all.push(...x.value.streams); });
+  if(!all.length){ if(rs[0]&&rs[0].status==='rejected')throw rs[0].reason||new Error('addon'); return []; }
+  const seen={},out=[];
+  all.forEach(st=>{
+    if(!st.url||st.externalUrl)return;
+    let u=String(st.url).trim(); if(u.startsWith('http://'))u='https://'+u.slice(7);
+    let host=''; try{host=new URL(u).hostname.replace('www.','');}catch(e2){return;}
+    const kind=pfClassify(u,host); if(!kind)return;
+    if(seen[u])return; seen[u]=1;
+    const q=pfQOf(st);
+    const label=q?q+'p':(kind==='hls'?'HLS':'Stream');
+    out.push({url:u,kind,q,label,tag:pfTagOf(st,kind),audio:pfAudioScore(st,kind),host,hs:pfHostScore(host)});
+  });
+  /* audio reliability first, then quality — a stream that actually has sound beats a silent 4K file */
+  out.sort((a,b)=>(b.audio-a.audio)||(b.q-a.q)||((b.kind==='hls')-(a.kind==='hls'))||(b.hs-a.hs));
+  const pref=localStorage.getItem('lwa_hdhub_q')||'auto';
+  if(pref!=='auto'&&out.length){ const top=out[0].audio; const i=out.findIndex(x=>x.audio===top&&x.q===parseInt(pref,10));
+    if(i>0)out.unshift(out.splice(i,1)[0]); }
+  return out;
+}
+
+/* ═══════════ SMOOTH NATIVE PLAYER ENGINE ═══════════ */
+const PF={open:false,started:false,busy:false,teardown:false,hls:null,v:null,els:{},curP:null,sources:[],srcIdx:-1,
+  srcCache:{},posKey:'',resumeAt:0,attempts:0,hideTmr:null,watchTmr:null,autoTmr:null,reTmr:null,nextTmr:null,
+  saveLast:0,stall:0,seeking:false,ui:false,speed:1,lastTouch:0,tapT:0,tapX:0,tapTimer:null,nextEp:null,
+  audioSel:[],audioIdx:0,audioAutoSet:false,audioSwapN:0,audioFallbackN:0,audioTried:{},audioCheckN:0,audioAttachAt:0,audioTmr:null,
+  subLang:'',subGroups:null,subCache:{},subTriedKey:null,showDet:null};
+
+const PF_SVG_PLAY='<svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
+const PF_SVG_PAUSE='<svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>';
+const PF_SVG_RW='<svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/></svg>';
+const PF_SVG_FF='<svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M13 6v12l8.5-6L13 6zM12.5 12L4 6v12l8.5-6z"/></svg>';
+const PF_SVG_VOLH='<svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const PF_SVG_VOLL='<svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 8a5 5 0 0 1 0 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const PF_SVG_MUTE='<svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3z"/><line x1="16" y1="9" x2="22" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="22" y1="9" x2="16" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const PF_SVG_FS='<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
+const PF_SVG_FSX='<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 8h3a2 2 0 0 0 2-2V3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M21 16h-3a2 2 0 0 0-2 2v3"/></svg>';
+
+const PF_HLS_CFG=()=>({enableWorker:true,lowLatencyMode:false,maxBufferLength:45,maxMaxBufferLength:150,backBufferLength:60,
+  startLevel:-1,abrEwmaDefaultEstimate:1500000,abrBandWidthFactor:.9,abrBandWidthUpFactor:.8,
+  manifestLoadingMaxRetry:3,manifestLoadingRetryDelay:800,manifestLoadingMaxRetryTimeout:5000,
+  levelLoadingMaxRetry:6,levelLoadingRetryDelay:800,fragLoadingMaxRetry:8,fragLoadingRetryDelay:800,fragLoadingMaxRetryTimeout:8000,
+  nudgeMaxRetry:10,nudgeOffset:.1});
+
+function pfInit(){
+  if(PF.v)return;
+  const g=id=>document.getElementById(id);
+  PF.v=g('pf-video');
+  PF.els={stage:g('pf-stage'),poster:g('pf-poster'),spin:g('pf-spinner'),status:g('pf-status'),osd:g('pf-osd'),
+    title:g('pf-title'),sub:g('pf-sub'),badge:g('pf-srcbadge'),seek:g('pf-seek'),seekPlay:g('pf-seek-play'),
+    seekBuf:g('pf-seek-buf'),thumb:g('pf-thumb'),bubble:g('pf-bubble'),cur:g('pf-cur'),dur:g('pf-dur'),
+    big:g('pf-bigplay'),menu:g('pf-menu'),speedP:g('pf-speed'),err:g('pf-error'),errT:g('pf-err-title'),
+    errM:g('pf-err-msg'),nextP:g('pf-next'),nextT:g('pf-next-title'),cring:g('pf-cring'),cnum:g('pf-cnum'),
+    ripL:g('pf-rip-l'),ripR:g('pf-rip-r'),vol:g('pf-vol'),mute:g('pf-mute'),playBtn:g('pf-play'),
+    qbtn:g('pf-qbtn'),sbtn:g('pf-sbtn'),fs:g('pf-fs'),pip:g('pf-pip'),nxt:g('pf-nextbtn')};
+  PF.els.playBtn.innerHTML=PF_SVG_PLAY;
+  document.getElementById('pf-b10').innerHTML=PF_SVG_RW;
+  document.getElementById('pf-f10').innerHTML=PF_SVG_FF;
+  PF.els.fs.innerHTML=PF_SVG_FS;
+  const sv=localStorage.getItem('lwa_pf_vol'); PF.v.volume=sv==null?1:Math.max(0,Math.min(1,+sv));
+  PF.v.muted=localStorage.getItem('lwa_pf_mute')==='1';
+  PF.els.vol.value=PF.v.muted?0:PF.v.volume;
+  PF.speed=+(localStorage.getItem('lwa_pf_speed')||1); PF.v.playbackRate=PF.speed; PF.els.sbtn.textContent=PF.speed+'x';
+  pfVolIcon();
+  if(!document.pictureInPictureEnabled)PF.els.pip.style.display='none';
+  if(matchMedia('(pointer:coarse)').matches)PF.els.stage.classList.add('touch');
+
+  PF.v.addEventListener('timeupdate',()=>{ if(PF.seeking)return; pfPaintProgress();
+    if(PF.v.duration&&Date.now()-PF.saveLast>5000){PF.saveLast=Date.now();pfSaveProgress(PF.v.currentTime,PF.v.duration);} });
+  PF.v.addEventListener('progress',pfPaintBuf);
+  PF.v.addEventListener('loadedmetadata',()=>{ PF.els.dur.textContent=pfFmt(PF.v.duration); pfSyncAudio(); });
+  PF.v.addEventListener('waiting',()=>{ if(PF.open&&!PF.v.paused)pfSpin(true,'Buffering…'); });
+  PF.v.addEventListener('playing',()=>{ if(PF.open){pfSpin(false);PF.els.poster.classList.add('hide');PF.els.big.classList.add('hide');PF.els.playBtn.innerHTML=PF_SVG_PAUSE;pfStartAudioWatch();} });
+  PF.v.addEventListener('pause',()=>{ PF.els.big.classList.remove('hide'); PF.els.playBtn.innerHTML=PF_SVG_PLAY; if(PF.ui!==undefined)pfShowUI(); });
+  PF.v.addEventListener('ended',()=>{ if(PF.curP&&PF.curP.t==='tv'&&PF.nextEp)pfShowNext(); else pfShowUI(); });
+  PF.v.addEventListener('error',()=>{ if(PF.teardown)return; if(PF.open&&!PF.busy)pfQueueReattach(); });
+  document.addEventListener('fullscreenchange',()=>{ PF.els.fs.innerHTML=document.fullscreenElement?PF_SVG_FSX:PF_SVG_FS; });
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden&&PF.open&&PF.v.duration)pfSaveProgress(PF.v.currentTime,PF.v.duration); });
+
+  /* seek bar */
+  const sk=PF.els.seek;
+  const frac=ev=>{ const r=sk.getBoundingClientRect(); return Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width)); };
+  const paint=ev=>{ const f=frac(ev),d=PF.v.duration; if(!d)return;
+    PF.els.seekPlay.style.width=(f*100)+'%'; PF.els.thumb.style.left=(f*100)+'%';
+    const b=PF.els.bubble; b.style.display='block'; b.style.left=(f*100)+'%'; b.textContent=pfFmt(f*d);
+    PF.els.cur.textContent=pfFmt(f*d); };
+  sk.addEventListener('pointerdown',ev=>{ if(!PF.v.duration)return; PF.seeking=true; sk.classList.add('drag'); try{sk.setPointerCapture(ev.pointerId);}catch(e){} paint(ev); ev.preventDefault(); });
+  sk.addEventListener('pointermove',ev=>{ if(PF.seeking)paint(ev); else if(PF.v.duration){ const f=frac(ev),b=PF.els.bubble; b.style.display='block'; b.style.left=(f*100)+'%'; b.textContent=pfFmt(f*PF.v.duration); } });
+  sk.addEventListener('pointerup',ev=>{ if(!PF.seeking)return; PF.seeking=false; sk.classList.remove('drag'); const d=PF.v.duration; if(d)PF.v.currentTime=frac(ev)*d; PF.els.bubble.style.display='none'; pfShowUI(); });
+  sk.addEventListener('pointercancel',()=>{ PF.seeking=false; sk.classList.remove('drag'); PF.els.bubble.style.display='none'; });
+  sk.addEventListener('pointerleave',()=>{ if(!PF.seeking)PF.els.bubble.style.display='none'; });
+
+  /* volume */
+  PF.els.vol.addEventListener('input',function(){ PF.v.volume=+this.value; PF.v.muted=this.value==0; pfVolIcon(); localStorage.setItem('lwa_pf_vol',this.value); localStorage.setItem('lwa_pf_mute',PF.v.muted?'1':'0'); });
+
+  /* mouse & touch surface */
+  PF.els.stage.addEventListener('pointermove',ev=>{ if(ev.pointerType==='touch')return; if(!PF.ui)pfShowUI(); else pfScheduleHide(); });
+  PF.els.stage.addEventListener('click',ev=>{
+    if(Date.now()-PF.lastTouch<600)return;
+    if(ev.target.closest('#pf-bottom,#pf-top,.pf-pop,.pf-panel,#pf-bigplay,#pf-spinner'))return;
+    PF.v.paused?PF.v.play():PF.v.pause(); pfShowUI();
+  });
+  PF.els.stage.addEventListener('dblclick',ev=>{
+    if(Date.now()-PF.lastTouch<600)return;
+    if(ev.target.closest('#pf-bottom,#pf-top,.pf-pop,.pf-panel,#pf-bigplay,#pf-spinner'))return;
+    pfToggleFull();
+  });
+  PF.els.stage.addEventListener('pointerup',ev=>{
+    if(ev.pointerType!=='touch')return; PF.lastTouch=Date.now();
+    if(ev.target.closest('#pf-bottom,#pf-top,.pf-pop,.pf-panel,#pf-bigplay,#pf-spinner'))return;
+    const now=Date.now(),w=innerWidth,x=ev.clientX;
+    if(now-PF.tapT<330&&Math.abs(x-PF.tapX)<90){
+      clearTimeout(PF.tapTimer); PF.tapT=0;
+      const dir=x<w*.45?-1:(x>w*.55?1:0);
+      if(dir){ pfRipple(dir); pfDoSeek(dir*10,true); } else pfToggleUI();
+      return;
+    }
+    PF.tapT=now; PF.tapX=x;
+    PF.tapTimer=setTimeout(()=>{ pfToggleUI(); },300);
+  });
+
+  /* keyboard */
+  document.addEventListener('keydown',e=>{
+    if(!document.getElementById('player-modal').classList.contains('on'))return;
+    const k=e.key.toLowerCase();
+    if(k===' '||k==='k'){ e.preventDefault(); pfTogglePlay(); }
+    else if(k==='arrowright'){ e.preventDefault(); pfDoSeek(10,true); }
+    else if(k==='arrowleft'){ e.preventDefault(); pfDoSeek(-10,true); }
+    else if(k==='arrowup'){ e.preventDefault(); pfBumpVol(.05); }
+    else if(k==='arrowdown'){ e.preventDefault(); pfBumpVol(-.05); }
+    else if(k==='m'){ pfToggleMute(); }
+    else if(k==='f'){ pfToggleFull(); }
+    else if(k==='c'){ pfPop('pf-subs'); }
+    else if(k==='a'){ pfPop('pf-audio'); }
+    else if(k==='e'){ if(PF.curP&&PF.curP.t==='tv')pfPop('pf-eppanel'); }
+    else if(k==='n'){ if(PF.nextEp)pfGoNext(); }
+    else if(k==='escape'){ if(document.fullscreenElement)document.exitFullscreen().catch(()=>{}); else closePlayer(); }
+    else if(/^[0-9]$/.test(k)&&PF.v.duration){ PF.v.currentTime=PF.v.duration*(+k/10); pfOSD('Jump · '+pfFmt(PF.v.currentTime)); }
+  });
+}
+
+function pfFmt(t){ t=Math.max(0,Math.floor(t||0)); const h=Math.floor(t/3600),m=Math.floor((t%3600)/60),s=t%60;
+  return h?`${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${m}:${String(s).padStart(2,'0')}`; }
+let pfOsdT=null;
+function pfOSD(txt){ const o=PF.els.osd; if(!o)return; o.textContent=txt; o.classList.add('show'); clearTimeout(pfOsdT); pfOsdT=setTimeout(()=>o.classList.remove('show'),1000); }
+function pfSpin(on,msg){ const s=PF.els.spin; if(!s)return; s.style.display=on?'flex':'none'; if(msg)PF.els.status.textContent=msg; if(on&&PF.els.big)PF.els.big.classList.add('hide'); }
+function pfBadge(txt){ const b=PF.els.badge,q=PF.els.qbtn; if(b)b.textContent='Screenify+ · '+txt; if(q)q.textContent=txt; }
+function pfVolIcon(){ const v=PF.v; if(!v||!PF.els.mute)return; PF.els.mute.innerHTML=(v.muted||v.volume===0)?PF_SVG_MUTE:(v.volume<.5?PF_SVG_VOLL:PF_SVG_VOLH); }
+function pfShowUI(){ PF.ui=true; PF.els.stage.classList.add('ui'); pfScheduleHide(); }
+function pfHideUI(){ PF.ui=false; PF.els.stage.classList.remove('ui'); PF.els.menu.classList.remove('open'); PF.els.speedP.classList.remove('open'); }
+function pfToggleUI(){ PF.ui?pfHideUI():pfShowUI(); }
+function pfScheduleHide(){ clearTimeout(PF.hideTmr); PF.hideTmr=setTimeout(()=>{ if(PF.open&&!PF.v.paused&&!PF.seeking)pfHideUI(); },3200); }
+function pfRipple(dir){ const r=dir<0?PF.els.ripL:PF.els.ripR; r.classList.remove('go'); void r.offsetWidth; r.classList.add('go'); }
+function pfPaintProgress(){ const v=PF.v; if(!v||!v.duration)return; const f=v.currentTime/v.duration*100;
+  PF.els.seekPlay.style.width=f+'%'; PF.els.thumb.style.left=f+'%'; PF.els.cur.textContent=pfFmt(v.currentTime); }
+function pfPaintBuf(){ const v=PF.v; if(!v||!v.duration||!v.buffered.length)return;
+  PF.els.seekBuf.style.width=(v.buffered.end(v.buffered.length-1)/v.duration*100)+'%'; }
+
+function pfTogglePlay(){ const v=PF.v; if(!v)return; if(v.paused){v.play().catch(()=>{});pfOSD('Play');}else{v.pause();pfOSD('Pause');} pfShowUI(); }
+function pfDoSeek(n,osd){ const v=PF.v; if(!v||!v.duration)return;
+  const nt=Math.min(v.duration-0.5,Math.max(0,v.currentTime+n));
+  if(Math.abs(nt-v.currentTime)<0.01)return;
+  v.currentTime=nt; if(osd)pfOSD((n>0?'+':'−')+Math.abs(n)+'s · '+pfFmt(nt)); pfShowUI(); pfPaintBuf(); }
+function pfToggleMute(){ const v=PF.v; v.muted=!v.muted; if(!v.muted&&v.volume===0)v.volume=.5; pfVolIcon(); PF.els.vol.value=v.muted?0:v.volume; pfOSD(v.muted?'Muted':'Unmuted'); localStorage.setItem('lwa_pf_mute',v.muted?'1':'0'); }
+function pfBumpVol(d){ const v=PF.v; v.volume=Math.max(0,Math.min(1,+(v.volume+d).toFixed(2))); v.muted=false; PF.els.vol.value=v.volume; pfVolIcon(); pfOSD('Volume '+Math.round(v.volume*100)+'%'); localStorage.setItem('lwa_pf_vol',v.volume); }
+function pfToggleFull(){ const st=PF.els.stage;
+  if(document.fullscreenElement){ document.exitFullscreen().catch(()=>{}); }
+  else if(st.requestFullscreen){ st.requestFullscreen().catch(()=>{}); }
+  else if(st.webkitRequestFullscreen){ st.webkitRequestFullscreen(); }
+  else if(PF.v.webkitEnterFullscreen){ PF.v.webkitEnterFullscreen(); } }
+function pfTogglePip(){ if(document.pictureInPictureElement)document.exitPictureInPicture().catch(()=>{});
+  else if(document.pictureInPictureEnabled)PF.v.requestPictureInPicture().catch(()=>{}); }
+function pfPop(id){ const ids=['pf-menu','pf-speed','pf-subs','pf-audio','pf-eppanel'];
+  if(id==='pf-menu')pfBuildMenu(); else if(id==='pf-speed')pfBuildSpeed();
+  else if(id==='pf-subs')pfBuildSubs(); else if(id==='pf-audio')pfBuildAudio();
+  else if(id==='pf-eppanel')pfBuildEps();
+  const el=document.getElementById(id);
+  ids.forEach(x=>{ if(x!==id){ const o=document.getElementById(x); if(o)o.classList.remove('open'); } });
+  el.classList.toggle('open'); pfShowUI(); }
+function pfSetSpeed(sp){ PF.speed=sp; PF.v.playbackRate=sp; PF.els.sbtn.textContent=sp+'x'; localStorage.setItem('lwa_pf_speed',sp); pfPop('pf-speed'); pfOSD('Speed '+sp+'x'); }
+function pfSetLevel(i){ const h=PF.hls; if(!h)return; h.currentLevel=i; pfPop('pf-menu'); pfOSD(i===-1?'Quality · Auto':'Quality · '+((h.levels[i]&&h.levels[i].height)||'')+'p'); }
+function pfPickSource(i){ if(i===PF.srcIdx){ pfPop('pf-menu'); return; }
+  const pos=PF.v.currentTime; PF.els.menu.classList.remove('open');
+  PF.audioTried={}; PF.audioSwapN=0; PF.audioFallbackN=0;
+  PF.busy=true; pfSpin(true,'Switching to '+PF.sources[i].label+'…');
+  pfKillHls(); PF.srcIdx=i; pfBadge(PF.sources[i].label);
+  pfAttach(PF.sources[i],pos).then(()=>{ PF.busy=false; pfOnUp(); pfOSD(PF.sources[i].label+' · '+pfFmt(pos)); })
+    .catch(()=>{ PF.busy=false; pfReattach(); }); }
+function pfBuildMenu(){ const h=PF.hls,lv=h?h.levels:[];
+  let html='<div class="pf-pop-h">Stream source</div>';
+  PF.sources.forEach((s,i)=>{ html+=`<div class="pf-pop-i${i===PF.srcIdx?' on':''}" onclick="pfPickSource(${i})">${s.label}<small>${s.tag}</small></div>`; });
+  if(h&&lv.length>1){
+    html+='<div class="pf-pop-div"></div><div class="pf-pop-h">Auto quality</div>';
+    html+=`<div class="pf-pop-i${h.currentLevel===-1?' on':''}" onclick="pfSetLevel(-1)">Auto<small>adaptive</small></div>`;
+    lv.forEach((l,i)=>{ if(l.height)html+=`<div class="pf-pop-i${h.currentLevel===i?' on':''}" onclick="pfSetLevel(${i})">${l.height}p<small>${Math.round((l.bitrate||0)/1000)} kbps</small></div>`; });
+  } else if(h&&lv.length===1&&lv[0].height){
+    html+=`<div class="pf-pop-div"></div><div class="pf-pop-h">Quality</div><div class="pf-pop-i on">${lv[0].height}p<small>fixed by source</small></div>`;
+  }
+  html+='<div class="pf-pop-div"></div>';
+  html+='<div class="pf-pop-i" onclick="pfPop(\'pf-audio\')">Audio track…</div>';
+  html+='<div class="pf-pop-i" onclick="pfPop(\'pf-subs\')">Subtitles…</div>';
+  if(PF.curP&&PF.curP.t==='tv')html+='<div class="pf-pop-i" onclick="pfPop(\'pf-eppanel\')">Episodes…</div>';
+  PF.els.menu.innerHTML=html;
+}
+function pfBuildSpeed(){ let html='<div class="pf-pop-h">Playback speed</div>';
+  [0.5,0.75,1,1.25,1.5,1.75,2].forEach(sp=>{ html+=`<div class="pf-pop-i${PF.speed===sp?' on':''}" onclick="pfSetSpeed(${sp})">${sp===1?'Normal':sp+'x'}</div>`; });
+  PF.els.speedP.innerHTML=html;
+}
+
+/* ── audio track chooser ── */
+function pfSyncAudio(){
+  const h=PF.hls, v=PF.v; PF.audioSel=[];
+  if(h&&h.audioTracks&&h.audioTracks.length>1){
+    PF.audioSel=h.audioTracks.map((t,i)=>({id:t.id,name:t.name||subName(t.lang)||('Audio '+(i+1)),lang:t.lang||'',ch:t.channels||''}));
+    try{ PF.audioIdx=h.audioTrack; }catch(e){}
+  } else if(!h&&v&&v.audioTracks&&v.audioTracks.length>1){
+    const arr=Array.from(v.audioTracks);
+    PF.audioSel=arr.map((t,i)=>({id:i,name:t.label||t.language||('Audio '+(i+1)),lang:t.language||'',ch:'',el:t}));
+    const on=arr.findIndex(t=>t.enabled); PF.audioIdx=on>=0?on:0;
+  }
+  const b=document.getElementById('pf-abtn');
+  if(b)b.style.display=PF.audioSel.length>1?'flex':'none';
+  const menu=document.getElementById('pf-audio');
+  if(menu&&menu.classList.contains('open'))pfBuildAudio();
+}
+function pfBuildAudio(){
+  let html='<div class="pf-pop-h">Audio track</div>';
+  if(!PF.audioSel.length)html+='<div class="pf-loadrow">This stream has a single audio track.</div>';
+  else PF.audioSel.forEach((t,i)=>{
+    const cur=PF.hls?t.id===PF.hls.audioTrack:i===PF.audioIdx;
+    html+=`<div class="pf-pop-i${cur?' on':''}" onclick="pfPickAudio(${i})">${esc(t.name)}${t.ch?(t.ch==='6'?'<small>5.1</small>':'<small>'+t.ch+'</small>'):''}</div>`;
+  });
+  document.getElementById('pf-audio').innerHTML=html;
+}
+function pfPickAudio(i){
+  const t=PF.audioSel[i]; if(!t)return;
+  if(PF.hls&&PF.hls.audioTracks&&PF.hls.audioTracks.length>1){ PF.hls.audioTrack=t.id; }
+  else if(t.el){ try{ Array.from(PF.v.audioTracks).forEach(a=>{a.enabled=(a===t.el);}); }catch(e){} }
+  PF.audioIdx=i; pfPop('pf-audio'); pfOSD('Audio · '+t.name);
+}
+
+/* ── subtitles via OpenSubtitles ── */
+const OSUB='https://opensubtitles-v3.strem.io';
+const SUB_NAMES={ara:'Arabic',eng:'English',tur:'Turkish',fre:'French',spa:'Spanish',ger:'German',ita:'Italian',por:'Portuguese',rus:'Russian',hin:'Hindi',jpn:'Japanese',kor:'Korean',chi:'Chinese',zho:'Chinese',dut:'Dutch',nld:'Dutch',pol:'Polish',swe:'Swedish',nor:'Norwegian',dan:'Danish',fin:'Finnish',ell:'Greek',gre:'Greek',heb:'Hebrew',per:'Persian',fas:'Persian',urd:'Urdu',ind:'Indonesian',tha:'Thai',vie:'Vietnamese',ron:'Romanian',rum:'Romanian',ces:'Czech',cze:'Czech',hun:'Hungarian',ukr:'Ukrainian',bul:'Bulgarian',ben:'Bengali',tam:'Tamil',msa:'Malay',cat:'Catalan',hrv:'Croatian',srp:'Serbian',slk:'Slovak',est:'Estonian',lav:'Latvian',lit:'Lithuanian',ber:'Berber'};
+function subName(l){ return SUB_NAMES[l]||(l?String(l).toUpperCase():'Unknown'); }
+async function pfFetchSubs(){
+  const P=PF.curP; if(!P)return null;
+  if(PF.subCache[PF.posKey])return PF.subCache[PF.posKey];
+  const imdb=await pfImdbId(P.id,P.t); if(!imdb)throw new Error('no-imdb');
+  const path=P.t==='tv'?`/subtitles/series/tt${imdb}:${P.s}:${P.e}.json`:`/subtitles/movie/tt${imdb}.json`;
+  const r=await pfFetch(OSUB+path,15000); if(!r.ok)throw new Error('http '+r.status);
+  const j=await r.json();
+  const g={}; (j.subtitles||[]).forEach(s=>{ if(s&&s.url)(g[s.lang]||(g[s.lang]=[])).push(s); });
+  PF.subCache[PF.posKey]=g; return g;
+}
+function pfBestSub(arr){ return arr.find(s=>/UTF-?8/i.test(s.SubEncoding||''))||arr[0]; }
+function pfSrt2Vtt(t){
+  t=String(t).replace(/^\uFEFF/,'').replace(/\r/g,'');
+  if(/^\s*WEBVTT/.test(t))return t;
+  return 'WEBVTT\n\n'+t.replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g,'$1.$2');
+}
+function pfSubOff(){
+  const v=PF.v; if(v){ try{ for(let i=0;i<v.textTracks.length;i++)v.textTracks[i].mode='disabled'; }catch(e){} }
+  const t=document.getElementById('pf-cc-track'); if(t)t.remove();
+  PF.subLang='';
+  const cb=document.getElementById('pf-ccbtn'); if(cb)cb.style.color='#fff';
+}
+async function pfLoadSubTrack(s){
+  try{
+    const r=await pfFetch(s.url,15000); if(!r.ok)throw 0;
+    const txt=pfSrt2Vtt(await r.text());
+    if(!txt.replace(/^WEBVTT[\s\S]{0,20}/,'').trim())throw 0;
+    pfSubOff();
+    const tr=document.createElement('track');
+    tr.id='pf-cc-track'; tr.kind='subtitles'; tr.label=subName(s.lang); tr.srclang=s.lang||'en';
+    tr.src=URL.createObjectURL(new Blob([txt],{type:'text/vtt'}));
+    PF.v.appendChild(tr);
+    setTimeout(()=>{ try{ const tts=PF.v.textTracks; for(let i=tts.length-1;i>=0;i--)tts[i].mode='disabled'; if(tts.length)tts[tts.length-1].mode='showing'; }catch(e){} },80);
+    PF.subLang=s.lang;
+    const cb=document.getElementById('pf-ccbtn'); if(cb)cb.style.color='var(--accent)';
+  }catch(e){ toast('Subtitles failed to load'); }
+}
+function pfPickSub(lang){
+  if(lang==='off'){ pfSubOff(); pfPop('pf-subs'); pfOSD('Subtitles off'); return; }
+  const g=PF.subGroups||{}; const arr=g[lang]; if(!arr||!arr.length)return;
+  pfLoadSubTrack(pfBestSub(arr));
+  pfPop('pf-subs'); pfOSD('Subtitles · '+subName(lang));
+}
+function pfBuildSubs(){
+  const el=document.getElementById('pf-subs');
+  const html0='<div class="pf-pop-h">Subtitles · OpenSubtitles</div>'+`<div class="pf-pop-i${!PF.subLang?' on':''}" onclick="pfPickSub('off')">Off</div>`;
+  const g=PF.subGroups;
+  if(!g){
+    el.innerHTML=html0+'<div class="pf-loadrow">Searching OpenSubtitles…</div>';
+    pfFetchSubs().then(()=>{ if(el.classList.contains('open'))pfBuildSubs(); })
+      .catch(()=>{ if(el.classList.contains('open'))el.innerHTML=html0+'<div class="pf-loadrow">No subtitles found for this title.</div>'; });
+    return;
+  }
+  const pref=localStorage.getItem('lwa_pf_sublang')||'en';
+  const langs=Object.keys(g).sort((a,b)=>(b===pref)-(a===pref)||(b==='eng')-(a==='eng')||(b==='ara')-(a==='ara')||(b==='tur')-(a==='tur')||subName(a).localeCompare(subName(b)));
+  let html=html0;
+  langs.forEach(l=>{ html+=`<div class="pf-pop-i${PF.subLang===l?' on':''}" onclick="pfPickSub('${l}')">${subName(l)}<small>${g[l].length}</small></div>`; });
+  if(!langs.length)html+='<div class="pf-loadrow">No subtitles found for this title.</div>';
+  el.innerHTML=html;
+}
+async function pfAutoSubs(){
+  try{
+    const pref=localStorage.getItem('lwa_pf_sublang')||'en';
+    if(pref==='off')return;
+    const g=await pfFetchSubs(); PF.subGroups=g;
+    if(PF.subLang)return;
+    const pick=g[pref]?pref:(g.eng?'eng':(g.ara?'ara':(g.tur?'tur':Object.keys(g)[0])));
+    if(pick&&g[pick])pfLoadSubTrack(pfBestSub(g[pick]));
+  }catch(e){}
+}
+
+/* ── episode chooser (series) ── */
+async function pfBuildEps(){
+  const P=PF.curP; if(!P||P.t!=='tv')return;
+  const el=document.getElementById('pf-eppanel');
+  el.innerHTML='<div class="pf-pop-h">Episodes</div><div class="pf-loadrow">Loading…</div>';
+  try{
+    if(!PF.showDet||+PF.showDet.id!==+P.id)PF.showDet=await api('/tv/'+P.id);
+    const ss=(PF.showDet.seasons||[]).filter(x=>x.season_number>0);
+    if(!ss.length){ el.innerHTML='<div class="pf-pop-h">Episodes</div><div class="pf-loadrow">No episode data for this show.</div>'; return; }
+    const opts=ss.map(x=>`<option value="${x.season_number}"${x.season_number===P.s?' selected':''}>${esc(x.name||'Season '+x.season_number)}</option>`).join('');
+    el.innerHTML=`<div class="pf-pop-h">Episodes</div><select id="pf-ep-season" class="season-sel">${opts}</select><div id="pf-ep-list"><div class="pf-loadrow">Loading…</div></div>`;
+    document.getElementById('pf-ep-season').onchange=function(){ pfRenderEps(+this.value); };
+    await pfRenderEps(P.s);
+  }catch(e){ el.innerHTML='<div class="pf-pop-h">Episodes</div><div class="pf-loadrow">Could not load episodes. Check your connection.</div>'; }
+}
+async function pfRenderEps(sn){
+  const P=PF.curP; if(!P)return;
+  const list=document.getElementById('pf-ep-list'); if(!list)return;
+  try{
+    const k=P.id+'_'+sn;
+    if(!mSeasonCache[k]){ const d=await api('/tv/'+P.id+'/season/'+sn); mSeasonCache[k]=d.episodes||[]; }
+    const eps=mSeasonCache[k];
+    list.innerHTML=eps.map(x=>`<div class="pf-ep-item${(P.s===sn&&P.e===x.episode_number)?' on':''}" onclick="pfSwitchEpisode(${sn},${x.episode_number})"><img class="pf-ep-thumb" loading="lazy" src="${x.still_path?SM+x.still_path:''}" onerror="this.style.visibility='hidden'"><div style="min-width:0"><div class="pf-ep-name">E${x.episode_number} · ${esc(x.name||'Episode '+x.episode_number)}</div><div class="pf-ep-ov">${esc(x.overview||'')}</div></div></div>`).join('')||'<div class="pf-loadrow">No episodes.</div>';
+  }catch(e){ list.innerHTML='<div class="pf-loadrow">Could not load episodes.</div>'; }
+}
+async function pfSwitchEpisode(sn,ep){
+  const P=PF.curP; if(!P)return;
+  document.getElementById('pf-eppanel').classList.remove('open');
+  if(P.s===sn&&P.e===ep)return;
+  if(PF.v&&PF.v.duration&&PF.v.currentTime>0)pfSaveProgress(PF.v.currentTime,PF.v.duration);
+  P.s=sn; P.e=ep;
+  PF.posKey='tv:'+P.id+':'+sn+':'+ep;
+  const saved=pfPosAll()[PF.posKey];
+  PF.resumeAt=(saved&&saved.pos>30&&(!saved.dur||saved.pos<saved.dur*0.95))?saved.pos:0;
+  PF.wasResumed=PF.resumeAt>0;
+  PF.els.title.textContent=P.tt;
+  PF.els.sub.textContent='S'+sn+' · E'+ep;
+  PF.els.badge.textContent='Screenify+';
+  PF.els.qbtn.textContent='HD';
+  PF.attempts=0; PF.nextEp=null; PF.stall=0; PF.sources=[]; PF.srcIdx=-1; PF.busy=false;
+  PF.audioTried={}; PF.audioSwapN=0; PF.audioFallbackN=0;
+  PF.subLang=''; PF.subGroups=null;
+  PF.els.nxt.style.display='none'; PF.els.err.classList.remove('on'); PF.els.nextP.classList.remove('on');
+  pfSubOff(); pfKillHls();
+  pfSpin(true,'Loading S'+sn+' · E'+ep+'…');
+  pfStartPipeline();
+  updateCont(P.id,'tv',sn,ep,P.tt,P.p,P.bd);
+  pfPrepareNext();
+}
+
+/* ── silent-audio watchdog: auto-recover when a stream has no decodable sound ── */
+function pfStartAudioWatch(){
+  clearTimeout(PF.audioTmr);
+  PF.audioTmr=setTimeout(pfCheckSilent,5000);
+}
+function pfCheckSilent(){
+  if(!PF.open||PF.busy||PF.teardown)return;
+  const v=PF.v; if(!v)return;
+  if(v.paused||v.muted||v.volume===0||v.readyState<3||!v.duration)return;
+  if(Date.now()-PF.audioAttachAt<4000)return;
+  let silent=false;
+  try{
+    if(v.webkitAudioDecodedByteCount!==undefined)silent=(v.webkitAudioDecodedByteCount===0);
+    else if(v.mozHasAudio!==undefined)silent=(v.mozHasAudio===false);
+    else if(v.audioTracks&&v.audioTracks.length){ let on=false; for(const t of v.audioTracks)if(t.enabled)on=true; silent=!on; }
+    else return; /* no audio metrics in this browser — never guess */
+  }catch(e){ return; }
+  if(!silent){
+    if(PF.audioCheckN<3){ PF.audioCheckN++; pfStartAudioWatch(); }
+    return;
+  }
+  const h=PF.hls;
+  if(h&&h.audioTracks&&h.audioTracks.length>1&&PF.audioSwapN<h.audioTracks.length-1){
+    PF.audioSwapN++; h.audioTrack=(h.audioTrack+1)%h.audioTracks.length;
+    pfOSD('No sound — trying another audio track…');
+    pfStartAudioWatch(); return;
+  }
+  pfSilentFallback();
+}
+function pfSilentFallback(){
+  const cur=PF.srcIdx, cands=[];
+  for(let i=0;i<PF.sources.length;i++) if(i!==cur&&!PF.audioTried[i])cands.push(i);
+  if(!cands.length){ pfOSD('No audio in this stream'); pfShowUI(); return; }
+  cands.sort((a,b)=>(PF.sources[b].audio||0)-(PF.sources[a].audio||0));
+  const i=cands[0]; PF.audioTried[i]=1; PF.audioFallbackN++;
+  const pos=PF.v.currentTime;
+  PF.busy=true; pfSpin(true,'No sound — switching stream…');
+  pfKillHls(); PF.srcIdx=i; pfBadge(PF.sources[i].label);
+  pfAttach(PF.sources[i],pos).then(()=>{ PF.busy=false; pfOnUp(); pfOSD('Audio fixed · '+PF.sources[i].label); })
+    .catch(()=>{ PF.busy=false; pfSilentFallback(); });
+}
+/* ── attach & pipeline ── */
+function pfKillHls(){ if(PF.hls){ try{PF.hls.destroy();}catch(e){} PF.hls=null; }
+  try{ PF.v.removeAttribute('src'); PF.v.load(); }catch(e){} }
+function pfQueueReattach(){ if(PF.open&&!PF.busy&&!PF.teardown){ clearTimeout(PF.reTmr); PF.reTmr=setTimeout(pfReattach,600); } }
+
+function pfAttach(src,resumeAt){
+  return new Promise((res,rej)=>{
+    const v=PF.v; let done=false,h=null,playBlocked=false;
+    const ok=()=>{ if(done)return; done=true; clearTimeout(tm); cleanup(); PF.audioCheckN=0; PF.audioAttachAt=Date.now(); res(); };
+    const bad=err=>{ if(done)return; done=true; clearTimeout(tm); cleanup(); rej(err||new Error('fail')); };
+    const cleanup=()=>{ v.removeEventListener('playing',onPlay); v.removeEventListener('canplay',onCan); v.removeEventListener('loadedmetadata',onMeta); v.removeEventListener('error',onErr); };
+    const tm=setTimeout(()=>{ bad(new Error('timeout')); },src.kind==='hls'?16000:24000);
+    const onPlay=()=>ok();
+    const onCan=()=>{ if(playBlocked)ok(); };
+    const onMeta=()=>{ PF.els.dur.textContent=pfFmt(v.duration); if(resumeAt>0&&resumeAt<(v.duration||1e12))try{v.currentTime=resumeAt;}catch(e){} };
+    const onErr=()=>bad(new Error(src.kind==='hls'?'media':'decode'));
+    v.addEventListener('playing',onPlay);
+    v.addEventListener('canplay',onCan);
+    v.addEventListener('loadedmetadata',onMeta);
+    v.addEventListener('error',onErr);
+    const tryPlay=()=>{ try{ const p=v.play(); if(p&&p.catch)p.catch(()=>{ playBlocked=true; if(v.readyState>=2)ok(); }); }catch(e){ playBlocked=true; if(v.readyState>=2)ok(); } };
+    try{ v.pause(); }catch(e){}
+    if(src.kind==='hls'){
+      const nativeHls=v.canPlayType('application/vnd.apple.mpegurl');
+      if(nativeHls){
+        /* Safari/iOS: native HLS media fetch sends no Origin — works even on origin-gated hosts */
+        v.src=src.url;
+        tryPlay();
+      } else if(window.Hls&&Hls.isSupported()){
+        h=new Hls(PF_HLS_CFG());
+        PF.audioAutoSet=false;
+        h.on(Hls.Events.MANIFEST_PARSED,()=>{ if(PF.open&&PF.els.menu.classList.contains('open'))pfBuildMenu();
+          try{ const ats=h.audioTracks||[]; if(ats.length>1&&!PF.audioAutoSet){ PF.audioAutoSet=true; const ai=ats.findIndex(t=>/mp4a|aac/i.test(t.audioCodec||'')); if(ai>=0)h.audioTrack=ai; } }catch(e){} });
+        h.on(Hls.Events.AUDIO_TRACKS_UPDATED,()=>{ pfSyncAudio(); });
+        h.on(Hls.Events.AUDIO_TRACK_SWITCHED,()=>{ if(PF.hls)PF.audioIdx=PF.hls.audioTrack; });
+        h.on(Hls.Events.ERROR,(ev,d)=>{
+          if(!d.fatal){ return; }
+          if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&!h.__rec){ h.__rec=1; try{h.recoverMediaError(); return;}catch(e){} }
+          if(done){ pfQueueReattach(); return; }
+          bad(new Error(d.details||'hls'));
+        });
+        PF.hls=h;
+        h.loadSource(src.url); h.attachMedia(v);
+        tryPlay();
+      } else { bad(new Error('unsupported')); }
+    } else {
+      /* direct file (PixelDrain / R2 direct MKV/MP4) — native playback via range requests */
+      PF.hls=null;
+      try{ v.removeAttribute('crossorigin'); }catch(e){}
+      v.src=src.url; v.load();
+      tryPlay();
+    }
+  });
+}
+
+async function pfStartPipeline(){
+  const P=PF.curP; if(!P)return;
+  clearTimeout(PF.autoTmr); PF.attempts++;
+  PF.els.err.classList.remove('on');
+  PF.audioTried={}; PF.audioSwapN=0; PF.audioFallbackN=0;
+  pfSpin(true,'Fetching streams…');
+  const cached=PF.srcCache[PF.posKey];
+  let sources=cached&&Date.now()-cached.ts<240000?cached.list:null;
+  if(!sources){
+    try{ sources=await fetchStreams(P.id,P.t,P.s,P.e); PF.srcCache[PF.posKey]={list:sources,ts:Date.now()}; }
+    catch(err){ return pfFail('Could not reach Screenify+','The stream sources did not respond. Check your connection — retrying usually fixes it.'); }
+  }
+  if(!sources.length){ return pfFail('No compatible stream found','No playable stream was found for this title right now. Try again in a minute.'); }
+  PF.sources=sources;
+  for(let i=0;i<sources.length;i++){
+    if(!PF.curP||PF.curP!==P)return;
+    PF.srcIdx=i; pfBadge(sources[i].label);
+    pfSpin(true,'Starting '+sources[i].label+' stream…');
+    try{ await pfAttach(sources[i],PF.resumeAt||0); PF.resumeAt=0; pfOnUp(); if(PF.wasResumed)pfOSD('Resumed · '+pfFmt(PF.v.currentTime)); return; }
+    catch(err){ pfSpin(true,sources[i].label+' unavailable — trying next…'); await new Promise(r=>setTimeout(r,300)); }
+  }
+  pfFail('No stream played this time','Tried '+PF.sources.length+' stream source(s) — none could play right now. Retrying usually helps.');
+}
+function pfFail(title,msg){ pfSpin(false);
+  PF.els.errT.textContent=title;
+  let left=8; const auto=PF.attempts<5;
+  PF.els.errM.textContent=msg+(auto?' Auto-retrying in '+left+'s…':'');
+  PF.els.err.classList.add('on');
+  clearInterval(PF.autoTmr);
+  if(auto){ PF.autoTmr=setInterval(()=>{ left--;
+    if(left>0){ PF.els.errM.textContent=msg+' Auto-retrying in '+left+'s…'; }
+    else{ clearInterval(PF.autoTmr); PF.els.err.classList.remove('on'); pfStartPipeline(); } },1000); }
+}
+function pfRetry(){ PF.attempts=0; clearInterval(PF.autoTmr); PF.els.err.classList.remove('on'); delete PF.srcCache[PF.posKey]; pfStartPipeline(); }
+
+async function pfReattach(){
+  if(!PF.open||PF.busy||!PF.sources.length)return;
+  PF.busy=true; clearInterval(PF.autoTmr);
+  const pos=PF.v.currentTime;
+  const order=[PF.srcIdx];
+  for(let i=0;i<PF.sources.length;i++) if(i!==PF.srcIdx)order.push(i);
+  for(let round=0;round<2;round++){
+    for(const i of order){
+      if(!PF.open){PF.busy=false;return;}
+      pfSpin(true,'Reconnecting · '+PF.sources[i].label+(round?' (2nd pass)':'')+'…');
+      pfKillHls(); PF.srcIdx=i; pfBadge(PF.sources[i].label);
+      try{ await pfAttach(PF.sources[i],pos); PF.busy=false; pfOnUp(); pfOSD('Reconnected · '+PF.sources[i].label); return; }
+      catch(err){}
+    }
+  }
+  PF.busy=false;
+  pfFail('Stream interrupted','The connection dropped and the sources did not recover automatically.');
+}
+
+function pfOnUp(){
+  clearInterval(PF.watchTmr);
+  pfSpin(false); PF.open=true; PF.started=true;
+  PF.els.poster.classList.add('hide');
+  if(PF.v.paused){ PF.els.big.classList.remove('hide'); PF.els.playBtn.innerHTML=PF_SVG_PLAY; }
+  else { PF.els.big.classList.add('hide'); PF.els.playBtn.innerHTML=PF_SVG_PAUSE; }
+  PF.reattachN=0;
+  if(!PF.contAdded){ PF.contAdded=true; const P=PF.curP; updateCont(P.id,P.t,P.s,P.e,P.tt,P.p,P.bd); }
+  pfPrepareNext();
+  if(PF.subTriedKey!==PF.posKey){ PF.subTriedKey=PF.posKey; pfAutoSubs(); }
+  pfShowUI(); pfPaintProgress(); pfPaintBuf();
+  PF.watchTmr=setInterval(pfWatch,4000);
+}
+function pfWatch(){ const v=PF.v; if(!PF.open||PF.busy||!v)return;
+  if(!v.paused&&v.currentTime>0&&v.readyState<3){ if(++PF.stall>=3){ PF.stall=0; pfReattach(); } }
+  else PF.stall=0; }
+
+/* ── progress persistence ── */
+function pfPosAll(){ try{return JSON.parse(localStorage.getItem('lwa_pos_v2')||'{}');}catch(e){return{};} }
+function pfSaveProgress(pos,dur){
+  if(!PF.curP||!dur||!pos)return;
+  const pct=Math.min(99,Math.max(1,Math.round(pos/dur*100)));
+  const m=pfPosAll(); m[PF.posKey]={pos,dur,ts:Date.now()};
+  const ks=Object.keys(m); if(ks.length>200){ ks.sort((a,b)=>m[a].ts-m[b].ts).slice(0,ks.length-200).forEach(k=>delete m[k]); }
+  localStorage.setItem('lwa_pos_v2',JSON.stringify(m));
+  const P=PF.curP;
+  const e=contW.find(x=>+x.id===+P.id&&x.type===P.t&&(P.t!=='tv'||(+x.s===+P.s&&+x.ep===+P.e)));
+  if(e){ e.pos=pos; e.dur=dur; e.pct=pct; }
+  else { contW.unshift({id:+P.id,type:P.t,s:+P.s,ep:+P.e,title:P.tt,poster:P.p,backdrop:P.bd,ts:Date.now(),pos,dur,pct}); if(contW.length>20)contW.pop(); }
+  localStorage.setItem('lwa_c',JSON.stringify(contW));
+  const card=document.querySelector('#rt-cont .cont-card[data-cid="'+P.id+'"]');
+  if(card){ const f=card.querySelector('.cont-prog-fill'); if(f)f.style.width=pct+'%'; }
+}
+
+/* ── next episode ── */
+async function pfPrepareNext(){
+  const P=PF.curP; if(!P||P.t!=='tv'){ PF.els.nxt.style.display='none'; PF.nextEp=null; return; }
+  try{
+    const k=P.id+'_'+P.s;
+    if(!mSeasonCache[k]){ const d=await api('/tv/'+P.id+'/season/'+P.s); mSeasonCache[k]=d.episodes||[]; }
+    const eps=mSeasonCache[k]; const nx=eps.find(x=>x.episode_number===P.e+1);
+    if(nx&&eps.length){ PF.nextEp={s:P.s,ep:P.e+1,name:nx.name||'Episode '+(P.e+1)};
+      PF.els.nxt.style.display='flex'; }
+    else { PF.nextEp=null; PF.els.nxt.style.display='none'; }
+  }catch(e){ PF.nextEp=null; }
+}
+function pfShowNext(){
+  const n=PF.nextEp; if(!n)return;
+  PF.els.nextT.textContent='S'+n.s+' · E'+n.ep+' — '+n.name;
+  PF.els.nextP.classList.add('on');
+  let left=5; PF.els.cnum.textContent=left; PF.els.cring.style.background='conic-gradient(var(--accent) 0%, rgba(255,255,255,.12) 0%)';
+  clearInterval(PF.nextTmr);
+  PF.nextTmr=setInterval(()=>{ left--;
+    if(left<=0){ pfCancelNext(); pfGoNext(); return; }
+    PF.els.cnum.textContent=left;
+    PF.els.cring.style.background='conic-gradient(var(--accent) '+((5-left)/5*100)+'%, rgba(255,255,255,.12) 0%)';
+  },1000);
+}
+function pfCancelNext(){ clearInterval(PF.nextTmr); PF.els.nextP.classList.remove('on'); }
+function pfGoNext(){ pfCancelNext(); const P=PF.curP,n=PF.nextEp; if(!P||!n)return; openPlayer(P.id,'tv',n.s,n.ep,P.tt,P.p,P.bd); }
+
+/* ── open / close (public API used by cards, hero, episodes) ── */
+function openPlayer(id,t,s=1,e=1,tt,p,bd){
+  pfInit();
+  const P={id:+id,t,s:+s||1,e:+e||1,tt:tt||(curInfo&&curInfo.title)||'Now playing',p:p||(curInfo&&curInfo.poster)||'',bd:bd||(curInfo&&curInfo.backdrop)||''};
+  PF.curP=P; PF.open=false; PF.started=false; PF.contAdded=false; PF.attempts=0; PF.nextEp=null; PF.stall=0; PF.busy=false; PF.wasResumed=false;
+  PF.audioSel=[]; PF.audioIdx=0; PF.audioSwapN=0; PF.audioFallbackN=0; PF.audioTried={}; PF.audioCheckN=0;
+  PF.subLang=''; PF.subGroups=null; PF.showDet=null;
+  PF.posKey=(t==='tv'?'tv:'+id+':'+P.s+':'+P.e:'movie:'+id);
+  const saved=pfPosAll()[PF.posKey];
+  PF.resumeAt=(saved&&saved.pos>30&&(!saved.dur||saved.pos<saved.dur*0.95))?saved.pos:0;
+  PF.wasResumed=PF.resumeAt>0;
+  PF.els.title.textContent=P.tt;
+  PF.els.sub.textContent=t==='tv'?('S'+P.s+' · E'+P.e):'Movie';
+  PF.els.badge.textContent='Screenify+';
+  PF.els.qbtn.textContent='HD';
+  PF.els.nxt.style.display='none';
+  PF.els.err.classList.remove('on'); PF.els.nextP.classList.remove('on');
+  PF.els.poster.classList.remove('hide');
+  PF.els.poster.style.backgroundImage=P.bd?('url('+LG+P.bd+')'):'none';
+  PF.els.cur.textContent='0:00'; PF.els.dur.textContent='0:00';
+  PF.els.seekPlay.style.width='0%'; PF.els.seekBuf.style.width='0%';
+  const ab=document.getElementById('pf-abtn'); if(ab)ab.style.display='none';
+  const eb=document.getElementById('pf-epsbtn'); if(eb)eb.style.display=t==='tv'?'flex':'none';
+  const cb=document.getElementById('pf-ccbtn'); if(cb)cb.style.display='flex';
+  pfSubOff();
+  document.getElementById('player-modal').classList.add('on');
+  document.body.style.overflow='hidden';
+  pfShowUI();
+  pfStartPipeline();
+}
+function closePlayer(){
+  if(!PF.els.stage)return;
+  const v=PF.v;
+  PF.teardown=true;
+  if(v){ try{ if(!v.paused)v.pause(); }catch(e){}
+    if(v.duration&&PF.curP&&v.currentTime>0)pfSaveProgress(v.currentTime,v.duration); }
+  clearTimeout(PF.hideTmr); clearTimeout(PF.audioTmr); clearInterval(PF.watchTmr); clearInterval(PF.autoTmr); clearInterval(PF.nextTmr); clearTimeout(PF.reTmr);
+  ['pf-menu','pf-speed','pf-subs','pf-audio','pf-eppanel'].forEach(x=>{ const o=document.getElementById(x); if(o)o.classList.remove('open'); });
+  pfSubOff();
+  pfCancelNext(); pfKillHls();
+  setTimeout(()=>{ PF.teardown=false; },200);
+  document.getElementById('player-modal').classList.remove('on');
+  if(document.pictureInPictureElement)document.exitPictureInPicture().catch(()=>{});
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  if(!document.getElementById('info-page').classList.contains('on'))document.body.style.overflow='';
+  PF.open=false; PF.started=false; PF.curP=null; PF.sources=[]; PF.srcIdx=-1; PF.busy=false;
+}
 
 const NETFLIX_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="#E50914" style="margin-right:8px;"><path d="M6 2v20h4v-9.5l6 9.5h4V2h-4v9.5L10 2H6z"/></svg>`;
 const APPLE_SVG = `<svg viewBox="0 0 384 512" width="16" height="16" fill="#fff" style="margin-right:8px;"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>`;
@@ -494,7 +1376,6 @@ const APPLE_SVG = `<svg viewBox="0 0 384 512" width="16" height="16" fill="#fff"
 function isBanned(tt, ov) { const q = (tt+' '+ov).toLowerCase(); return q.includes('hentai') || q.includes('overflow'); }
 
 let myList=JSON.parse(localStorage.getItem('lwa_l')||'[]'), contW=JSON.parse(localStorage.getItem('lwa_c')||'[]').map(x=>({...x,id:+x.id}));
-let curServer=localStorage.getItem('lwa_server')||'vidking'; if(!SERVERS[curServer])curServer='vidking';
 let currentHub='home', heroItems=[], heroIdx=0, heroTmr=null, curP=null, curInfo=null, mSeasonCache={}, saTimer=null;
 let curTrendWindow = 'day'; 
 
@@ -506,6 +1387,7 @@ const ALL_ROWS={
   apple:{id:'apple',title:'Apple TV+',p:'/discover/tv',x:'&with_networks=2552&sort_by=popularity.desc',t:'tv'}, 
   pop_mov:{id:'pop_mov',title:'Popular Movies',p:'/movie/popular',t:'movie'}, 
   pop_tv:{id:'pop_tv',title:'Popular Shows',p:'/tv/popular',t:'tv'}, 
+  ar_tr:{id:'ar_tr',title:'Arabic & Turkish',p:'/discover/tv',x:'&with_original_language=ar|tr&sort_by=popularity.desc&vote_count.gte=20',t:'tv'}, 
   action:{id:'action',title:'Action Movies',p:'/discover/movie',x:'&with_genres=28&sort_by=popularity.desc',t:'movie'}, 
   scifi:{id:'scifi',title:'Sci-Fi',p:'/discover/movie',x:'&with_genres=878&sort_by=popularity.desc',t:'movie'}, 
   drama_tv:{id:'drama_tv',title:'TV Dramas',p:'/discover/tv',x:'&with_genres=18&sort_by=popularity.desc',t:'tv'}, 
@@ -513,15 +1395,16 @@ const ALL_ROWS={
   action_anime:{id:'action_anime',title:'Action Anime',p:'/discover/tv',x:'&with_genres=16,10759&sort_by=popularity.desc',t:'tv'}
 };
 
-let defaultLayout = [{id:'cont',vis:true}, {id:'moments_row',vis:true}, {id:'tr_all',vis:true}, {id:'netflix',vis:true}, {id:'apple',vis:true}, {id:'pop_mov',vis:true}, {id:'pop_tv',vis:true}, {id:'pop_anime',vis:true}];
+let defaultLayout = [{id:'cont',vis:true}, {id:'moments_row',vis:true}, {id:'tr_all',vis:true}, {id:'netflix',vis:true}, {id:'apple',vis:true}, {id:'pop_mov',vis:true}, {id:'pop_tv',vis:true}, {id:'ar_tr',vis:true}, {id:'pop_anime',vis:true}];
 let userLayout = JSON.parse(localStorage.getItem('splus_layout')) || defaultLayout;
 if(userLayout.some(r=>r.id==='providers')) { userLayout = defaultLayout; localStorage.setItem('splus_layout',JSON.stringify(userLayout)); }
 
 /* ── SETTINGS LOGIC ── */
 function openSettingsPage() {
   document.querySelectorAll('.page-container').forEach(p=>p.classList.remove('active')); document.getElementById('page-settings').classList.add('active'); document.querySelectorAll('.dock-item').forEach(d=>d.classList.remove('on')); document.getElementById('nl-settings').classList.add('on');
-  document.getElementById('pm-server-sel').innerHTML=Object.entries(SERVERS).map(([k,v])=>`<option value="${k}" ${curServer===k?'selected':''}>${v.label}</option>`).join('');
-  renderSettingsLayout(); window.scrollTo(0,0);
+  const pq=document.getElementById('pf-prefq'); if(pq)pq.value=localStorage.getItem('lwa_hdhub_q')||'auto';
+  const psub=document.getElementById('pf-prefsub'); if(psub)psub.value=localStorage.getItem('lwa_pf_sublang')||'en';
+  srcCheck(); renderSettingsLayout(); window.scrollTo(0,0);
 }
 function renderSettingsLayout() {
   document.getElementById('settings-layout-list').innerHTML = userLayout.map((r,i)=>`
@@ -539,7 +1422,7 @@ function renderSettingsLayout() {
 }
 function toggleRowVis(i){ userLayout[i].vis=!userLayout[i].vis; renderSettingsLayout(); }
 function moveRow(i,dir){ const t=userLayout[i]; userLayout[i]=userLayout[i+dir]; userLayout[i+dir]=t; renderSettingsLayout(); }
-function saveLayout(){ localStorage.setItem('splus_layout',JSON.stringify(userLayout)); curServer=document.getElementById('pm-server-sel').value; localStorage.setItem('lwa_server',curServer); toast('Saved'); loadHub('home',true); }
+function saveLayout(){ localStorage.setItem('splus_layout',JSON.stringify(userLayout)); toast('Saved'); loadHub('home',true); }
 
 /* ── GRID LOGIC ── */
 let curGridPage=1, curGridCfg=null;
@@ -571,19 +1454,15 @@ async function fetchMoreMoments() {
   try {
     const d = await api(`/trending/all/day`, `&page=${momentsPage}`);
     const items = (d.results||[]).filter(x => !isBanned(x.title||x.name, x.overview));
-    for(let it of items) {
-      const vids = await api(`/${it.media_type||'movie'}/${it.id}/videos`);
-      const clip = (vids.results||[]).find(x => x.site === 'YouTube' && (x.type === 'Clip' || x.type === 'Teaser' || x.type === 'Trailer'));
-      if(clip) { momentsData.push({...it, ytKey: clip.key}); appendMomentToDOM(it, clip.key); }
-    }
+    for(let it of items) { momentsData.push({...it}); appendMomentToDOM(it); }
     momentsPage++;
   } catch(e) {}
   isFetchingMoments = false;
 }
-function appendMomentToDOM(it, ytKey) {
+function appendMomentToDOM(it) {
   const container = document.getElementById('moments-feed'); const tt = esc(it.title || it.name); const type = it.media_type || 'movie';
   const html = `<div class="moment-slide">
-      <div class="moment-vid-wrap"><iframe src="https://www.youtube.com/embed/${ytKey}?enablejsapi=1&autoplay=0&mute=0&controls=0&loop=1&playlist=${ytKey}&modestbranding=1&rel=0&iv_load_policy=3" allow="autoplay; encrypted-media"></iframe></div>
+      <div class="moment-vid-wrap"><img src="${it.backdrop_path?LG+it.backdrop_path:''}" alt=""></div>
       <div class="moment-overlay">
          <div class="moment-meta">
             <div class="moment-badge">${type==='tv'?'Series':'Movie'} Moment</div>
@@ -614,9 +1493,7 @@ window.addEventListener('popstate', handleRoute);
 function navTo(hash){ closeSearchPage(); history.pushState(null,null,hash); handleRoute(); }
 function navBack() { history.back(); }
 function handleRoute(){
-  const h=window.location.hash; document.body.style.overflow = ''; document.getElementById('search-overlay').classList.remove('open'); document.getElementById('player-modal').classList.remove('on'); document.getElementById('trailer-modal').classList.remove('on');
-  if(document.getElementById('page-moments').classList.contains('active') && h !== '#moments') { document.querySelectorAll('.moment-slide iframe').forEach(i => i.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*')); }
-  
+  const h=window.location.hash; document.body.style.overflow = ''; document.getElementById('search-overlay').classList.remove('open'); document.getElementById('player-modal').classList.remove('on');
   if(h.startsWith('#info-')){ const p=h.split('-'); document.getElementById('cast-page').classList.remove('on'); if(p[2]) openInfoPage(p[2],p[1],true); }
   else if(h.startsWith('#cast-')){ const p=h.split('-'); document.getElementById('info-page').classList.remove('on'); if(p[1]) openCastPage(p[1]); }
   else if(h.startsWith('#grid-')){ const p=h.split('-'); document.getElementById('info-page').classList.remove('on'); document.getElementById('cast-page').classList.remove('on'); openGridPage(p[1]); }
@@ -636,7 +1513,7 @@ function esc(s){return s?s.toString().replace(/&/g,'&amp;').replace(/</g,'&lt;')
 function ev(e){e.stopPropagation();e.preventDefault();}
 function skels(n){return Array(n).fill(`<div class="skel"></div>`).join('');}
 
-window.addEventListener('DOMContentLoaded', ()=>{ initCats(); window.location.hash ? handleRoute() : loadHub('home',true); });
+window.addEventListener('DOMContentLoaded', ()=>{ initCats(); window.location.hash ? handleRoute() : loadHub('home',true); srcCheck(); });
 const CATS=[{id:'all',label:'All'},{id:'trending',label:'Trending'},{id:'movies',label:'Movies'},{id:'series',label:'Series'},{id:'anime',label:'Anime'}];
 function initCats(){ document.getElementById('cat-inner').innerHTML=CATS.map(c=>`<button class="ctab${c.id==='all'?' on':''}" data-id="${c.id}" onclick="filterCat('${c.id}')">${c.label}</button>`).join(''); }
 function filterCat(id){ document.querySelectorAll('.ctab').forEach(t=>t.classList.toggle('on',t.dataset.id===id)); if(id==='movies')navTo('#movies'); else if(id==='series')navTo('#tv'); else if(id==='anime')navTo('#anime'); else navTo('#home'); }
@@ -644,7 +1521,7 @@ function filterCat(id){ document.querySelectorAll('.ctab').forEach(t=>t.classLis
 const HUBS={
   home:{hero:'/trending/all/week', rows:[]}, /* dynamically loaded from userLayout */
   movies:{hero:'/trending/movie/week', rows:['cont','pop_mov','action','scifi']},
-  tv:{hero:'/trending/tv/week', rows:['cont','pop_tv','netflix','apple','drama_tv']},
+  tv:{hero:'/trending/tv/week', rows:['cont','pop_tv','ar_tr','netflix','apple','drama_tv']},
   anime:{hero:'/discover/tv?with_genres=16&sort_by=popularity.desc', rows:['cont','pop_anime','action_anime']}
 };
 
@@ -733,7 +1610,7 @@ function renderCont(){
   if(document.getElementById('row-cont'))document.getElementById('row-cont').style.display='block';
   tr.innerHTML=contW.map((it,i)=>{
     const imgUrl = it.backdrop ? `${LG}${it.backdrop}` : (it.poster ? `${MD}${it.poster}` : '');
-    return `<div class="cont-card" onclick="navTo('#info-${it.type}-${it.id}')"><div class="cont-img-wrap"><img loading="lazy" src="${imgUrl}"><div class="cont-cov"><button class="cont-play-btn" onclick="ev(event);openPlayer(${it.id},'${it.type}',${it.s||1},${it.ep||1},'${esc(it.title)}','${it.poster||''}','${it.backdrop||''}')"><svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button></div><button class="cont-remove-btn" onclick="ev(event);removeFromCont(${it.id})">×</button></div><div class="cont-info"><div class="cont-title">${esc(it.title)}</div><div class="cont-ep">${it.type==='tv'?`S${it.s||1} · E${it.ep||1}`:''}</div><div class="cont-prog-bar"><div class="cont-prog-fill"></div></div></div></div>`;
+    return `<div class="cont-card" data-cid="${it.id}" data-cep="${it.ep||0}" onclick="navTo('#info-${it.type}-${it.id}')"><div class="cont-img-wrap"><img loading="lazy" src="${imgUrl}"><div class="cont-cov"><button class="cont-play-btn" onclick="ev(event);openPlayer(${it.id},'${it.type}',${it.s||1},${it.ep||1},'${esc(it.title)}','${it.poster||''}','${it.backdrop||''}')"><svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg></button></div><button class="cont-remove-btn" onclick="ev(event);removeFromCont(${it.id})">×</button></div><div class="cont-info"><div class="cont-title">${esc(it.title)}</div><div class="cont-ep">${it.type==='tv'?`S${it.s||1} · E${it.ep||1}`:''}</div><div class="cont-prog-bar"><div class="cont-prog-fill" style="width:${it.pct||0}%"></div></div></div></div>`;
   }).join('');
 }
 
@@ -799,10 +1676,7 @@ async function openCastPage(id){
   document.getElementById('cp-name').textContent=d.name||''; document.getElementById('cp-known').textContent=d.known_for_department||'Actor'; document.getElementById('cp-bio').textContent=(d.biography||'').slice(0,300)+'..'; document.getElementById('cp-photo').src=d.profile_path?FACE+d.profile_path:''; document.getElementById('cp-credits').innerHTML=(c.cast||[]).filter(x=>x.poster_path && !isBanned(x.title||x.name, x.overview)).slice(0,15).map((it,i)=>cHTML(it,it.media_type||'movie',i,null)).join(''); 
 }
 
-function openPlayer(id,t,s=1,e=1,tt,p,bd){ curP={id,t,s,e}; document.getElementById('player-modal').classList.add('on'); document.body.style.overflow='hidden'; const tit=tt||curInfo?.title||'Playing'; document.getElementById('player-title-bar').textContent=t==='tv'?`${tit} · S${s}E${e}`:tit; updateCont(id,t,s,e,tit,p||curInfo?.poster, bd||curInfo?.backdrop); const srv=SERVERS[curServer]||SERVERS.vidking; document.getElementById('player-iframe').src=t==='tv'?srv.tv(id,s,e):srv.movie(id); }
-function closePlayer(){ document.getElementById('player-modal').classList.remove('on'); document.getElementById('player-iframe').src=''; if(!document.getElementById('info-page').classList.contains('on'))document.body.style.overflow=''; }
-function openTrailer(key) { document.getElementById('trailer-modal').classList.add('on'); document.getElementById('trailer-iframe').src=`https://www.youtube.com/embed/${key}?autoplay=1`; }
-function closeTrailer() { document.getElementById('trailer-modal').classList.remove('on'); document.getElementById('trailer-iframe').src=''; }
+function openTrailer(key) { window.open('https://www.youtube.com/watch?v='+key, '_blank', 'noopener'); }
 
 let sUrl=''; function openShareModal(){ if(!curInfo)return; sUrl=`https://screenifyplus.online/#info-${curInfo.type}-${curInfo.id}`; document.getElementById('share-title-text').textContent=`Share "${document.getElementById('ip-title').textContent}"`; document.getElementById('share-url-box').textContent=sUrl; document.getElementById('share-tg-btn').onclick=()=>window.open(`https://t.me/share/url?url=${encodeURIComponent(sUrl)}`, '_blank'); document.getElementById('share-modal').classList.add('on'); }
 function closeShareModal(){ document.getElementById('share-modal').classList.remove('on'); }
