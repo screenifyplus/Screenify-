@@ -397,7 +397,7 @@ html.light .ad-mark { background: rgba(255,255,255,0.85); }
   .row-track { gap: 10px; }
 }
 
-/* ═══════════ SCREENIFY+ NATIVE PLAYER ═══════════ */
+/* ═══════════ SCREENIFY+ NATIVE PLAYER — cinema UI (Netflix-style) ═══════════ */
 .player-modal { position: fixed; inset: 0; background: #000; z-index: 9999; display: none; }
 .player-modal.on { display: block; }
 #pf-stage { position: absolute; inset: 0; background: #000; overflow: hidden; }
@@ -407,89 +407,164 @@ html.light .ad-mark { background: rgba(255,255,255,0.85); }
 .pf-poster { position: absolute; inset: 0; background: #000 center/cover no-repeat; opacity: .4; transition: opacity .7s; pointer-events: none; }
 .pf-poster.hide { opacity: 0; }
 .pf-grad { position: absolute; left: 0; right: 0; pointer-events: none; opacity: 0; transition: opacity .35s; z-index: 5; }
-.pf-grad-t { top: 0; height: 130px; background: linear-gradient(to bottom, rgba(0,0,0,.8), transparent); }
-.pf-grad-b { bottom: 0; height: 220px; background: linear-gradient(to top, rgba(0,0,0,.88), transparent); }
+.pf-grad-t { top: 0; height: 160px; background: linear-gradient(to bottom, rgba(0,0,0,.85), transparent); }
+.pf-grad-b { bottom: 0; height: 250px; background: linear-gradient(to top, rgba(0,0,0,.88), rgba(0,0,0,.45) 45%, transparent); }
 #pf-stage.ui .pf-grad { opacity: 1; }
 
-#pf-top { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 14px; padding: 18px 22px; transform: translateY(-110%); transition: transform .35s cubic-bezier(.16,1,.3,1); z-index: 10; }
-#pf-stage.ui #pf-top { transform: none; }
-.pf-ib { width: 44px; height: 44px; border-radius: 50%; background: rgba(15,15,18,.6); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.12); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: .2s; cursor: pointer; }
-.pf-ib:hover { background: var(--accent); border-color: var(--accent); }
-#pf-title-wrap { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
-#pf-title { font-family: var(--font-head); font-weight: 700; font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; }
-#pf-sub { font-size: .75rem; color: var(--text-muted); font-weight: 600; }
-#pf-srcbadge { margin-left: auto; background: rgba(255,42,64,.16); border: 1px solid rgba(255,42,64,.35); color: var(--accent); font-size: .68rem; font-weight: 800; letter-spacing: 1px; padding: 6px 13px; border-radius: 100px; text-transform: uppercase; white-space: nowrap; }
+/* ── top bar: back + title (left) · quality / audio&subs / next (right) ── */
+#pf-top { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 26px; padding-top: calc(16px + env(safe-area-inset-top)); transform: translateY(-110%); opacity: 0; transition: transform .3s cubic-bezier(.16,1,.3,1), opacity .3s; z-index: 10; }
+#pf-stage.ui #pf-top { transform: none; opacity: 1; }
+.pf-top-l { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1; }
+.pf-back { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #fff; flex-shrink: 0; cursor: pointer; transition: .18s; background: transparent; }
+.pf-back:hover { background: rgba(255,255,255,.13); }
+.pf-back svg { width: 26px; height: 26px; }
+#pf-title-wrap { display: flex; flex-direction: column; min-width: 0; gap: 3px; }
+#pf-title { font-family: var(--font-head); font-weight: 800; font-size: 1.18rem; letter-spacing: .3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; text-shadow: 0 1px 10px rgba(0,0,0,.55); }
+#pf-sub { font-size: .8rem; color: rgba(255,255,255,.68); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 8px rgba(0,0,0,.5); }
+.pf-top-r { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.pf-tbtn { display: flex; align-items: center; gap: 9px; padding: 10px 14px; border-radius: 11px; color: rgba(255,255,255,.92); font-size: .85rem; font-weight: 600; cursor: pointer; transition: .18s; white-space: nowrap; background: transparent; }
+.pf-tbtn:hover { background: rgba(255,255,255,.13); color: #fff; }
+.pf-tbtn svg { width: 20px; height: 20px; flex-shrink: 0; }
+.pf-tbtn.on svg { color: var(--accent); }
+.pf-tcur { opacity: .5; font-weight: 500; }
 
-#pf-bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 22px 16px; transform: translateY(110%); transition: transform .35s cubic-bezier(.16,1,.3,1); z-index: 10; }
-#pf-stage.ui #pf-bottom { transform: none; }
-#pf-seek { position: relative; height: 22px; display: flex; align-items: center; cursor: pointer; touch-action: none; }
-#pf-track { position: relative; width: 100%; height: 4px; border-radius: 4px; background: rgba(255,255,255,.18); transition: height .15s; overflow: visible; }
-#pf-seek:hover #pf-track, #pf-seek.drag #pf-track { height: 6px; }
-#pf-seek-buf { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(255,255,255,.3); border-radius: 4px; width: 0%; }
-#pf-seek-play { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, var(--accent), #ff6b50); border-radius: 4px; width: 0%; }
-#pf-thumb { position: absolute; top: 50%; left: 0%; width: 14px; height: 14px; border-radius: 50%; background: #fff; transform: translate(-50%,-50%) scale(0); transition: transform .15s; box-shadow: 0 2px 10px rgba(0,0,0,.6); pointer-events: none; z-index: 3; }
+/* ── bottom bar: timecode / seek / controls ── */
+#pf-bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 26px 12px; transform: translateY(110%); opacity: 0; transition: transform .3s cubic-bezier(.16,1,.3,1), opacity .3s; z-index: 10; }
+#pf-stage.ui #pf-bottom { transform: none; opacity: 1; }
+#pf-timerow { display: flex; justify-content: flex-end; align-items: baseline; font-size: .84rem; font-weight: 600; color: rgba(255,255,255,.82); font-variant-numeric: tabular-nums; margin-bottom: 5px; }
+#pf-timerow .pf-dim { color: rgba(255,255,255,.42); font-size: .76rem; }
+#pf-seek { position: relative; height: 24px; display: flex; align-items: center; cursor: pointer; touch-action: none; }
+#pf-track { position: relative; width: 100%; height: 3px; border-radius: 4px; background: rgba(255,255,255,.24); transition: height .15s; overflow: visible; }
+#pf-seek:hover #pf-track, #pf-seek.drag #pf-track { height: 5px; }
+#pf-seek-buf { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(255,255,255,.35); border-radius: 4px; width: 0%; }
+#pf-seek-play { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 4px; width: 0%; }
+#pf-thumb { position: absolute; top: 50%; left: 0%; width: 13px; height: 13px; border-radius: 50%; background: #fff; transform: translate(-50%,-50%) scale(0); transition: transform .15s; box-shadow: 0 2px 10px rgba(0,0,0,.6); pointer-events: none; z-index: 3; }
 #pf-seek:hover #pf-thumb, #pf-seek.drag #pf-thumb { transform: translate(-50%,-50%) scale(1); }
-#pf-bubble { position: absolute; bottom: 26px; transform: translateX(-50%); background: rgba(10,10,14,.92); border: 1px solid rgba(255,255,255,.15); padding: 5px 11px; border-radius: 8px; font-size: .78rem; font-weight: 700; display: none; pointer-events: none; white-space: nowrap; color: #fff; }
-#pf-ctl { display: flex; align-items: center; gap: 4px; margin-top: 4px; }
-.pf-btn { width: 42px; height: 42px; border-radius: 12px; color: #fff; display: flex; align-items: center; justify-content: center; transition: .2s; flex-shrink: 0; cursor: pointer; }
-.pf-btn:hover { background: rgba(255,255,255,.12); }
-.pf-btn svg { width: 22px; height: 22px; }
-#pf-time { font-size: .85rem; font-weight: 700; color: #fff; margin-left: 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-#pf-time .pf-dim { color: var(--text-muted); }
-#pf-spacer { flex: 1; }
+#pf-bubble { position: absolute; bottom: 26px; transform: translateX(-50%); background: rgba(12,12,14,.92); border: 1px solid rgba(255,255,255,.14); padding: 5px 11px; border-radius: 8px; font-size: .78rem; font-weight: 700; display: none; pointer-events: none; white-space: nowrap; color: #fff; }
+#pf-ctl { position: relative; display: flex; align-items: center; justify-content: space-between; margin-top: 6px; min-height: 46px; }
+.pf-ctl-l { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.pf-ctl-r { display: flex; align-items: center; gap: 4px; }
+.pf-btn { width: 42px; height: 42px; border-radius: 50%; color: #fff; display: flex; align-items: center; justify-content: center; transition: transform .12s, background .18s; flex-shrink: 0; cursor: pointer; background: transparent; }
+.pf-btn:hover { background: rgba(255,255,255,.18); }
+.pf-btn:active { transform: scale(1.14); }
+.pf-btn svg { width: 23px; height: 23px; }
+#pf-play svg { width: 27px; height: 27px; }
+#pf-b10, #pf-f10 { position: relative; }
+.pf-skipnum { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); font-size: 8px; font-weight: 800; letter-spacing: .4px; pointer-events: none; color: #fff; }
+.pf-eps-toggle { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); display: inline-flex; align-items: center; gap: 9px; padding: 10px 18px; border-radius: 100px; font-size: .9rem; font-weight: 700; color: #fff; cursor: pointer; transition: .18s; white-space: nowrap; background: transparent; letter-spacing: .2px; }
+.pf-eps-toggle:hover { background: rgba(255,255,255,.13); }
+.pf-eps-toggle svg { width: 17px; height: 17px; opacity: .9; }
 #pf-volbox { display: flex; align-items: center; }
-#pf-vol { width: 0; opacity: 0; height: 4px; -webkit-appearance: none; appearance: none; background: rgba(255,255,255,.3); border-radius: 4px; outline: none; transition: width .25s, opacity .25s, margin .25s; cursor: pointer; }
-#pf-volbox:hover #pf-vol, #pf-vol:focus { width: 88px; opacity: 1; margin: 0 10px; }
+#pf-vol { width: 0; opacity: 0; height: 4px; -webkit-appearance: none; appearance: none; background: rgba(255,255,255,.35); border-radius: 4px; outline: none; transition: width .25s, opacity .25s, margin .25s; cursor: pointer; }
+#pf-volbox:hover #pf-vol, #pf-vol:focus { width: 86px; opacity: 1; margin: 0 10px; }
 #pf-vol::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
 #pf-vol::-moz-range-thumb { width: 12px; height: 12px; border: none; border-radius: 50%; background: #fff; }
-.pf-q { min-width: 46px; height: 34px; padding: 0 12px; border-radius: 100px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.15); color: #fff; font-size: .75rem; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: .2s; }
-.pf-q:hover { background: rgba(255,255,255,.22); }
+.pf-q { min-width: 38px; height: 38px; padding: 0 11px; border-radius: 10px; background: transparent; border: 0; color: rgba(255,255,255,.85); font-size: .8rem; font-weight: 700; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: .18s; }
+.pf-q:hover { background: rgba(255,255,255,.15); color: #fff; }
+#pf-ccbtn { font-size: .72rem; letter-spacing: .5px; }
 
-.pf-pop { position: absolute; right: 22px; bottom: 92px; background: rgba(12,12,16,.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; padding: 10px; min-width: 240px; max-height: 46vh; overflow-y: auto; display: none; z-index: 25; }
-.pf-pop.open { display: block; animation: pfPop .22s cubic-bezier(.16,1,.3,1); }
+/* ── menus — glass surface, two-column layouts ── */
+.pf-pop { position: absolute; right: 26px; bottom: 112px; background: rgba(20,20,20,.88); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 14px; min-width: 250px; max-width: min(470px, 94vw); max-height: min(430px, 54vh); overflow-y: auto; display: none; z-index: 26; box-shadow: 0 16px 40px -16px rgba(0,0,0,.75); }
+.pf-pop.open { display: block; animation: pfPop .2s cubic-bezier(.16,1,.3,1); }
 @keyframes pfPop { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-.pf-pop-h { font-size: .68rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted); font-weight: 800; padding: 8px 12px 6px; }
-.pf-pop-i { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; color: #fff; font-size: .85rem; font-weight: 600; cursor: pointer; transition: .15s; }
-.pf-pop-i:hover { background: rgba(255,255,255,.08); }
-.pf-pop-i.on { color: var(--accent); background: rgba(255,42,64,.12); }
-.pf-pop-i small { margin-left: auto; color: var(--text-muted); font-size: .68rem; }
+.pf-cols { display: flex; align-items: stretch; }
+.pf-col { flex: 1 1 0; min-width: 0; }
+.pf-col + .pf-col { border-left: 1px solid rgba(255,255,255,.09); margin-left: 14px; padding-left: 14px; }
+.pf-mini-h { font-size: .6rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #8b8b94; padding: 2px 10px 8px; white-space: nowrap; }
+.pf-col-list { display: flex; flex-direction: column; gap: 2px; }
+.pf-pop-i { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; border-radius: 9px; color: #d6d6db; font-size: .82rem; font-weight: 500; cursor: pointer; transition: .13s; text-align: start; border: 0; background: transparent; }
+.pf-pop-i:hover { background: rgba(255,255,255,.08); color: #fff; }
+.pf-pop-i.on { background: rgba(255,255,255,.14); color: #fff; }
+.pf-pop-i svg { width: 17px; height: 17px; flex-shrink: 0; }
+.pf-pop-i small { margin-left: auto; color: #8b8b94; font-size: .68rem; font-weight: 500; flex-shrink: 0; }
+.pf-it { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pf-it-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-it-s { font-size: .7rem; font-weight: 400; color: #8b8b94; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-pop-i.on .pf-it-s { color: #a6a6af; }
+.pf-pop-foot { border-top: 1px solid rgba(255,255,255,.09); margin-top: 12px; padding-top: 8px; }
 .pf-pop-div { height: 1px; background: rgba(255,255,255,.08); margin: 8px 6px; }
+.pf-loadrow { padding: 10px 12px; color: #8b8b94; font-size: .8rem; font-weight: 500; }
+.pf-backrow { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; }
+.pf-backbtn { display: inline-flex; align-items: center; gap: 7px; color: #9a9aa3; font-size: .78rem; font-weight: 600; padding: 7px 10px; border-radius: 8px; cursor: pointer; transition: .15s; background: transparent; border: 0; }
+.pf-backbtn:hover { color: #fff; background: rgba(255,255,255,.08); }
+.pf-backbtn svg { width: 14px; height: 14px; }
+.pf-backbtn + .pf-mini-h { padding: 2px 4px; }
+.pf-set-row { display: flex; flex-direction: column; gap: 7px; padding: 5px 8px 12px; }
+.pf-set-lab { font-size: .78rem; font-weight: 600; color: #c9c9cf; }
+.pf-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pf-chip { padding: 7px 14px; border-radius: 100px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); color: #d6d6db; font-size: .76rem; font-weight: 600; cursor: pointer; transition: .15s; }
+.pf-chip:hover { background: rgba(255,255,255,.13); color: #fff; }
+.pf-chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-#pf-eppanel { min-width: 360px; max-width: 94vw; padding-bottom: 10px; }
-#pf-ep-season { width: 100%; margin: 2px 2px 10px; padding: 10px 12px; font-size: .9rem; }
-.pf-ep-item { display: flex; gap: 12px; padding: 9px; border-radius: 12px; cursor: pointer; transition: .15s; align-items: center; }
-.pf-ep-item:hover { background: rgba(255,255,255,.07); }
-.pf-ep-item.on { background: rgba(255,42,64,.14); box-shadow: inset 0 0 0 1px rgba(255,42,64,.4); }
-.pf-ep-item.on .pf-ep-name { color: var(--accent); }
-.pf-ep-thumb { width: 96px; aspect-ratio: 16/9; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: #16161b; }
-.pf-ep-name { font-weight: 700; font-size: .85rem; color: #fff; margin-bottom: 3px; }
-.pf-ep-ov { font-size: .72rem; color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; }
-.pf-loadrow { padding: 12px 12px 14px; color: var(--text-muted); font-size: .85rem; font-weight: 600; }
-#pf-video::cue { background: rgba(0,0,0,.6); font-size: 1.35em; font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif; text-shadow: 0 1px 4px rgba(0,0,0,.9); line-height: 1.35; }
-#pf-video::cue { background: var(--cc-bg, rgba(0,0,0,.6)); color: var(--cc-col, #ffffff); font-size: var(--cc-size, 1.35em); }
+/* ── custom CC (subtitle) renderer — site fonts, full position/size/stroke control ── */
+.cc-text-styling, #pf-ccbox, .pf-cc-live { font-family:'Plus Jakarta Sans','IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',sans-serif; font-weight:700; color:var(--cc-col,#fff); font-size:clamp(11px,calc(var(--cc-size,1.15)*2.6vh),46px); line-height:1.34; letter-spacing:.01em; text-shadow:var(--cc-sh,0 1px 3px rgba(0,0,0,.55)); }
+#pf-ccbox { position:absolute; left:50%; bottom:var(--cc-pos,8%); transform:translateX(-50%); width:max-content; max-width:min(88%,860px); z-index:8; text-align:center; display:none; pointer-events:none; padding:0 10px; }
+#pf-ccbox.on { display:block; }
+#pf-ccbox span, .cc-prev-screen span { background:var(--cc-bg,transparent); -webkit-box-decoration-break:clone; box-decoration-break:clone; padding:.06em .36em .09em; border-radius:.14em; white-space:pre-wrap; }
+.pf-cc-prev { margin:2px 8px 4px; }
+.cc-prev-screen { position:relative; height:clamp(110px,16vh,150px); border-radius:12px; overflow:hidden; background:radial-gradient(130% 170% at 50% 0%,#2b2d3a 0%,#12131a 52%,#000 100%); display:flex; align-items:flex-end; justify-content:center; border:1px solid rgba(255,255,255,.07); }
+.cc-prev-screen .pf-cc-live { display:block; width:max-content; max-width:88%; text-align:center; margin-bottom:11%; }
+.cc-hint { font-size:.74rem; color:var(--text-muted); margin:12px 8px 0; line-height:1.55; }
+html[dir="rtl"] #pf-ccbox, html[dir="rtl"] .pf-cc-live { direction:rtl; }
 
+/* ── episodes full-screen overlay ── */
+#pf-eps-full { position: absolute; inset: 0; background: rgba(11,11,12,.94); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); z-index: 45; display: none; flex-direction: column; padding: clamp(18px, 4vw, 44px); direction: ltr; }
+#pf-eps-full.on { display: flex; animation: pfFadeIn .25s ease; }
+@keyframes pfFadeIn { from { opacity: 0; } to { opacity: 1; } }
+.pf-eps-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+#pf-eps-title { font-family: var(--font-head); font-size: clamp(1.5rem, 3.4vw, 2.1rem); font-weight: 800; color: #fff; letter-spacing: .3px; }
+#pf-eps-show { color: rgba(255,255,255,.5); font-size: .92rem; font-weight: 600; margin-top: 5px; }
+.pf-eps-head-r { display: flex; align-items: center; gap: 18px; flex-shrink: 0; }
+.pf-autonext { display: flex; align-items: center; gap: 11px; color: rgba(255,255,255,.72); font-size: .8rem; font-weight: 600; white-space: nowrap; }
+.pf-switch { width: 42px; height: 23px; border-radius: 100px; background: rgba(255,255,255,.2); position: relative; transition: .2s; cursor: pointer; border: 0; flex-shrink: 0; }
+.pf-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 17px; height: 17px; border-radius: 50%; background: #fff; transition: .2s; }
+.pf-switch.on { background: var(--accent); }
+.pf-switch.on::after { left: 22px; }
+.pf-eps-close { width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.1); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: .18s; flex-shrink: 0; }
+.pf-eps-close:hover { background: rgba(255,255,255,.22); transform: rotate(90deg); }
+.pf-eps-body { display: flex; gap: 26px; flex: 1; min-height: 0; }
+.pf-eps-seasons { width: 232px; flex-shrink: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
+.pf-season { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 16px; border-radius: 10px; background: transparent; color: rgba(255,255,255,.75); font-size: .9rem; font-weight: 600; cursor: pointer; transition: .15s; text-align: start; border: 0; }
+.pf-season:hover { color: #fff; background: rgba(255,255,255,.06); }
+.pf-season.on { background: rgba(255,255,255,.11); color: #fff; }
+.pf-season-n { font-size: .74rem; color: rgba(255,255,255,.45); font-weight: 500; white-space: nowrap; }
+.pf-eps-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 8px; }
+.pf-ep-card { display: flex; gap: 16px; align-items: center; padding: 12px; border-radius: 14px; background: rgba(255,255,255,.045); cursor: pointer; transition: .15s; }
+.pf-ep-card:hover { background: rgba(255,255,255,.09); }
+.pf-ep-card.on { background: rgba(255,255,255,.1); }
+.pf-ep-num { width: 30px; text-align: center; font-size: 1.35rem; font-weight: 700; color: rgba(255,255,255,.85); flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.pf-ep-thumbw { position: relative; width: 170px; aspect-ratio: 16/9; flex-shrink: 0; border-radius: 8px; overflow: hidden; background: #19191d; }
+.pf-ep-thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pf-ep-live { position: absolute; top: 7px; left: 7px; display: flex; align-items: center; gap: 6px; background: rgba(0,0,0,.74); border-radius: 6px; padding: 4px 9px; font-size: .7rem; font-weight: 700; color: #fff; backdrop-filter: blur(6px); }
+.pf-ep-live i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: pfLive 1.2s infinite alternate; flex-shrink: 0; }
+@keyframes pfLive { to { opacity: .3; } }
+.pf-ep-body { flex: 1; min-width: 0; }
+.pf-ep-name { font-weight: 700; color: #fff; font-size: .95rem; margin-bottom: 4px; }
+.pf-ep-meta { font-size: .75rem; color: rgba(255,255,255,.45); font-weight: 600; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+.pf-ep-ov { font-size: .8rem; color: rgba(255,255,255,.55); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ── spinner / osd / big play / ripples / panels ── */
 #pf-spinner { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: rgba(0,0,0,.45); z-index: 30; }
 .pf-ring { width: 52px; height: 52px; border-radius: 50%; border: 3px solid rgba(255,255,255,.15); border-top-color: var(--accent); animation: pfSpinAn .8s linear infinite; }
 @keyframes pfSpinAn { to { transform: rotate(360deg); } }
 #pf-status { font-size: .85rem; color: rgba(255,255,255,.75); font-weight: 600; text-align: center; padding: 0 20px; }
-
-#pf-osd { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%) scale(.9); background: rgba(12,12,16,.85); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.12); padding: 14px 28px; border-radius: 100px; font-weight: 800; font-size: 1.05rem; color: #fff; opacity: 0; transition: .25s; pointer-events: none; z-index: 40; }
+#pf-osd { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%) scale(.9); background: rgba(14,14,17,.85); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.12); padding: 14px 28px; border-radius: 100px; font-weight: 800; font-size: 1.05rem; color: #fff; opacity: 0; transition: .25s; pointer-events: none; z-index: 40; }
 #pf-osd.show { opacity: 1; transform: translate(-50%,-50%) scale(1); }
-
-#pf-bigplay { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 84px; height: 84px; border-radius: 50%; background: rgba(15,15,18,.65); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; color: #fff; z-index: 15; transition: .25s; cursor: pointer; }
+#pf-bigplay { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 86px; height: 86px; border-radius: 50%; background: rgba(15,15,18,.65); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; color: #fff; z-index: 15; transition: .25s; cursor: pointer; }
 #pf-bigplay:hover { background: var(--accent); border-color: var(--accent); transform: translate(-50%,-50%) scale(1.08); }
 #pf-bigplay.hide { opacity: 0; pointer-events: none; }
-
 .pf-ripple { position: absolute; top: 50%; width: 110px; height: 110px; border-radius: 50%; background: rgba(255,255,255,.14); display: flex; align-items: center; justify-content: center; color: #fff; opacity: 0; pointer-events: none; z-index: 12; transform: translateY(-50%) scale(.6); }
 .pf-ripple.go { animation: pfRip .45s ease-out; }
 @keyframes pfRip { 0% { opacity: .9; transform: translateY(-50%) scale(.5); } 100% { opacity: 0; transform: translateY(-50%) scale(1.25); } }
 #pf-rip-l { left: 12%; }
 #pf-rip-r { right: 12%; }
-
-.pf-panel { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); background: rgba(12,12,16,.96); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,.12); border-radius: 20px; padding: 28px; width: min(430px, 88vw); text-align: center; z-index: 50; display: none; }
+#pf-brandmark { position: absolute; right: 26px; bottom: 128px; z-index: 8; font-size: .6rem; font-weight: 800; letter-spacing: 3px; color: rgba(255,255,255,.26); opacity: 0; transition: opacity .3s; pointer-events: none; text-transform: uppercase; }
+#pf-brandmark em { color: var(--accent); font-style: normal; }
+#pf-stage.ui #pf-brandmark { opacity: 1; }
+.pf-panel { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); background: rgba(20,20,20,.94); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,.1); border-radius: 18px; padding: 28px; width: min(430px, 88vw); text-align: center; z-index: 50; display: none; box-shadow: 0 24px 60px -20px rgba(0,0,0,.8); }
 .pf-panel.on { display: block; animation: pfPop .3s cubic-bezier(.16,1,.3,1); }
 .pf-panel h3 { font-family: var(--font-head); font-size: 1.25rem; margin-bottom: 10px; color: #fff; }
-.pf-panel p { color: var(--text-muted); font-size: .9rem; line-height: 1.55; margin-bottom: 20px; }
+.pf-panel p { color: rgba(255,255,255,.6); font-size: .9rem; line-height: 1.55; margin-bottom: 20px; }
 #pf-ringwrap { position: relative; width: 74px; height: 74px; margin: 0 auto 18px; border-radius: 50%; }
 #pf-cring { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--accent) 0%, rgba(255,255,255,.12) 0); }
 #pf-cnum { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.35rem; color: #fff; }
@@ -497,20 +572,42 @@ html.light .ad-mark { background: rgba(255,255,255,0.85); }
 .pf-dot.on { background: #2dff8e; box-shadow: 0 0 10px rgba(45,255,142,.6); }
 .pf-dot.off { background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
 
+@media (max-width: 860px) {
+  .pf-eps-body { flex-direction: column; gap: 16px; }
+  .pf-eps-seasons { width: 100%; flex-direction: row; overflow-x: auto; overflow-y: hidden; gap: 8px; padding: 0 0 8px; }
+  .pf-season { white-space: nowrap; padding: 10px 15px; border-radius: 100px; background: rgba(255,255,255,.06); }
+  .pf-season-n { display: none; }
+  .pf-ep-num { display: none; }
+  .pf-ep-thumbw { width: 122px; }
+  .pf-ep-ov { -webkit-line-clamp: 2; }
+  .pf-autonext span { display: none; }
+  .pf-eps-head { margin-bottom: 14px; }
+}
 @media (max-width: 768px) {
-  #pf-top { padding: 12px 14px; padding-top: calc(12px + env(safe-area-inset-top)); }
-  #pf-bottom { padding: 6px 12px calc(12px + env(safe-area-inset-bottom)); }
+  #pf-top { padding: 10px 12px; padding-top: calc(10px + env(safe-area-inset-top)); }
+  #pf-bottom { padding: 6px 14px calc(12px + env(safe-area-inset-bottom)); }
+  .pf-back { width: 40px; height: 40px; }
+  .pf-back svg { width: 22px; height: 22px; }
+  #pf-title { font-size: .95rem; }
+  #pf-sub { font-size: .7rem; }
+  .pf-tbtn { padding: 10px; gap: 0; }
+  .pf-tbtn .pf-tlab, .pf-tbtn .pf-tcur { display: none; }
+  .pf-tbtn svg { width: 21px; height: 21px; }
   .pf-btn { width: 38px; height: 38px; }
   .pf-btn svg { width: 20px; height: 20px; }
-  #pf-time { font-size: .72rem; margin-left: 4px; }
+  #pf-play svg { width: 24px; height: 24px; }
+  #pf-timerow { font-size: .74rem; }
   #pf-vol { display: none !important; }
   #pf-b10, #pf-f10, #pf-pip { display: none !important; }
-  #pf-eppanel { min-width: 0; }
-  #pf-srcbadge { display: none; }
-  #pf-bigplay { width: 68px; height: 68px; }
-  .pf-pop { right: 12px; left: 12px; bottom: 70px; }
-  #pf-title { font-size: .92rem; }
+  .pf-eps-toggle { font-size: .8rem; padding: 8px 13px; }
+  .pf-eps-toggle svg { width: 14px; height: 14px; }
+  .pf-pop { right: 10px; left: 10px; bottom: 76px; max-width: none; }
+  .pf-cols { flex-direction: column; }
+  .pf-col + .pf-col { border-left: 0; border-top: 1px solid rgba(255,255,255,.09); margin: 12px 0 0; padding: 12px 0 0; }
+  .pf-pop { max-height: 56vh; }
+  #pf-brandmark { display: none; }
   .pf-panel { padding: 22px; }
+  #pf-bigplay { width: 68px; height: 68px; }
 }
 
 /* ── LANGUAGE CHOOSER (first visit) ── */
@@ -546,7 +643,9 @@ html[dir="rtl"] .dock-item.on span, html[dir="rtl"] .dock-item:hover span { padd
 html[dir="rtl"] .ip-hero-content { text-align: right; }
 #player-modal { direction: ltr; }
 html[dir="rtl"] #player-modal .pf-pop, html[dir="rtl"] #player-modal .pf-pop *, html[dir="rtl"] #player-modal .pf-panel, html[dir="rtl"] #player-modal .pf-panel * { direction: rtl; }
-html[dir="rtl"] #pf-top .pf-ib svg { transform: scaleX(-1); }
+html[dir="rtl"] .pf-back svg { transform: scaleX(-1); }
+html[dir="rtl"] .pf-backbtn svg { transform: scaleX(-1); }
+html[dir="rtl"] #pf-eps-full { direction: rtl; }
 
 /* ── SEARCH HISTORY ── */
 #sa-history { display: none; margin-bottom: 26px; }
@@ -621,6 +720,10 @@ html.light .sh-chip:hover { border-color: var(--accent); background: rgba(255,42
 html.light .settings-glass-panel { background: rgba(255,255,255,0.72); border-color: rgba(0,0,0,0.08); }
 html.light .settings-row { background: rgba(0,0,0,0.02); border-color: rgba(0,0,0,0.06); }
 html.light .settings-row:hover { background: rgba(0,0,0,0.05); }
+html.light .pf-chip { background: rgba(0,0,0,.05); border-color: rgba(0,0,0,.12); color: rgba(0,0,0,.72); }
+html.light .pf-chip:hover { background: rgba(0,0,0,.1); color: #000; }
+html.light .pf-set-lab { color: rgba(0,0,0,.62); }
+html.light .cc-hint { color: rgba(0,0,0,.5); }
 html.light .modal-box { background: #ffffff; border-color: rgba(0,0,0,0.1); }
 html.light .modal-btn-primary { background: #16161d; color: #fff; }
 html.light .modal-btn-secondary { background: rgba(0,0,0,0.06); color: var(--text-main); }
@@ -739,31 +842,9 @@ html.light .row-hdr span::before { box-shadow: 0 0 12px rgba(255,42,64,0.25); }
   </div>
   <div class="settings-glass-panel">
     <h3 style="margin-bottom:8px;" data-i18n="settings.subs">Subtitles</h3>
-    <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:16px;" data-i18n="settings.subsDesc">Adjust how subtitles look in the player.</p>
-    <div class="settings-row" style="margin-bottom:12px;">
-      <div style="font-weight:700;" data-i18n="settings.ccSize">Subtitle size</div>
-      <select id="pf-ccsize" class="season-sel" onchange="setCCSetting('size',this.value)">
-        <option value="1.1" data-i18n="cc.s">Small</option>
-        <option value="1.35" data-i18n="cc.m">Medium</option>
-        <option value="1.6" data-i18n="cc.l">Large</option>
-        <option value="1.9" data-i18n="cc.xl">Extra large</option>
-      </select>
-    </div>
-    <div class="settings-row" style="margin-bottom:12px;">
-      <div style="font-weight:700;" data-i18n="settings.ccColor">Subtitle color</div>
-      <select id="pf-cccolor" class="season-sel" onchange="setCCSetting('color',this.value)">
-        <option value="#ffffff" data-i18n="cc.white">White</option>
-        <option value="#ffe14d" data-i18n="cc.yellow">Yellow</option>
-      </select>
-    </div>
-    <div class="settings-row">
-      <div style="font-weight:700;" data-i18n="settings.ccBg">Subtitle background</div>
-      <select id="pf-ccbg" class="season-sel" onchange="setCCSetting('bg',this.value)">
-        <option value="0" data-i18n="cc.none">None</option>
-        <option value="0.55" data-i18n="cc.dim">Dim</option>
-        <option value="0.95" data-i18n="cc.solid">Solid box</option>
-      </select>
-    </div>
+    <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:6px;" data-i18n="settings.subsDesc">Adjust how subtitles look in the player.</p>
+    <div id="cc-page-body"></div>
+    <p class="cc-hint" data-i18n="cc.fontHint">Subtitles automatically use the Screenify+ fonts — IBM Plex Sans Arabic for Arabic text.</p>
   </div>
   <div class="settings-glass-panel">
     <h3 style="margin-bottom:8px;" data-i18n="settings.lang">Language</h3>
@@ -869,6 +950,7 @@ html.light .row-hdr span::before { box-shadow: 0 0 12px rgba(255,42,64,0.25); }
     <div class="pf-poster" id="pf-poster"></div>
     <div class="pf-grad pf-grad-t"></div>
     <div class="pf-grad pf-grad-b"></div>
+    <div id="pf-ccbox" dir="auto" aria-live="off"></div>
 
     <button id="pf-bigplay" class="hide" onclick="pfTogglePlay()"><svg width="34" height="34" fill="currentColor" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg></button>
 
@@ -876,46 +958,64 @@ html.light .row-hdr span::before { box-shadow: 0 0 12px rgba(255,42,64,0.25); }
     <div class="pf-ripple" id="pf-rip-r"><svg width="30" height="30" fill="currentColor" viewBox="0 0 24 24"><path d="M13 6v12l8.5-6L13 6zM12.5 12L4 6v12l8.5-6z"/></svg></div>
 
     <div id="pf-top">
-      <button class="pf-ib" onclick="closePlayer()"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>
-      <div id="pf-title-wrap"><span id="pf-title"></span><span id="pf-sub"></span></div>
-      <span id="pf-srcbadge">Screenify+</span>
+      <div class="pf-top-l">
+        <button class="pf-back" onclick="closePlayer()" aria-label="Back"><svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button>
+        <div id="pf-title-wrap"><span id="pf-title"></span><span id="pf-sub"></span></div>
+      </div>
+      <div class="pf-top-r">
+        <button class="pf-tbtn" id="pf-qbtn" onclick="pfPop('pf-menu')" title="Quality"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="4.5" width="19" height="15" rx="3.5"/><path d="M10.2 9.2v5.6l4.9-2.8z" fill="currentColor" stroke="none"/></svg><span class="pf-tlab" data-i18n="player.qualityH">Quality</span><span class="pf-tcur" id="pf-qlabel">Auto</span></button>
+        <button class="pf-tbtn" id="pf-ccbtn" onclick="pfPop('pf-av')" title="Audio &amp; subtitles"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="M11 10.4c-.4-.5-1-.8-1.7-.8-1.3 0-2.3 1.1-2.3 2.4s1 2.4 2.3 2.4c.7 0 1.3-.3 1.7-.8M17.6 10.4c-.4-.5-1-.8-1.7-.8-1.3 0-2.3 1.1-2.3 2.4s1 2.4 2.3 2.4c.7 0 1.3-.3 1.7-.8" stroke-width="1.6" stroke-linecap="round"/></svg><span class="pf-tlab" data-i18n="player.audioSubs">Audio &amp; subtitles</span></button>
+        <button class="pf-tbtn" id="pf-nextbtn" style="display:none" onclick="pfGoNext()" title="Next episode"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5.4v13.2c0 .8.9 1.3 1.6.9l9.4-6.6c.6-.4.6-1.3 0-1.7L6.6 4.5c-.7-.4-1.6.1-1.6.9z"/><rect x="17.2" y="5.4" width="2.5" height="13.2" rx="1.1"/></svg><span class="pf-tlab" data-i18n="player.nextEp">Next episode</span></button>
+      </div>
     </div>
 
     <div id="pf-bottom">
+      <div id="pf-timerow"><span id="pf-cur">0:00</span><span class="pf-dim">&nbsp;/&nbsp;</span><span class="pf-dim" id="pf-dur">0:00</span></div>
       <div id="pf-seek">
         <div id="pf-track"><div id="pf-seek-buf"></div><div id="pf-seek-play"></div></div>
         <div id="pf-thumb"></div>
         <div id="pf-bubble">0:00</div>
       </div>
       <div id="pf-ctl">
-        <button class="pf-btn" id="pf-play" onclick="pfTogglePlay()"></button>
-        <button class="pf-btn" id="pf-b10" onclick="pfDoSeek(-10,true)"></button>
-        <button class="pf-btn" id="pf-f10" onclick="pfDoSeek(10,true)"></button>
-        <button class="pf-btn" id="pf-nextbtn" style="display:none" onclick="pfGoNext()"><svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"/><rect x="17" y="4" width="2.6" height="16" rx="1"/></svg></button>
-        <div id="pf-volbox">
-          <button class="pf-btn" id="pf-mute" onclick="pfToggleMute()"></button>
-          <input id="pf-vol" type="range" min="0" max="1" step="0.01">
+        <div class="pf-ctl-l">
+          <button class="pf-btn" id="pf-play" onclick="pfTogglePlay()"></button>
+          <button class="pf-btn" id="pf-b10" onclick="pfDoSeek(-10,true)"></button>
+          <button class="pf-btn" id="pf-f10" onclick="pfDoSeek(10,true)"></button>
+          <div id="pf-volbox">
+            <button class="pf-btn" id="pf-mute" onclick="pfToggleMute()"></button>
+            <input id="pf-vol" type="range" min="0" max="1" step="0.01">
+          </div>
         </div>
-        <div id="pf-time"><span id="pf-cur">0:00</span> <span class="pf-dim">/</span> <span class="pf-dim" id="pf-dur">0:00</span></div>
-        <div id="pf-spacer"></div>
-        <button class="pf-q" id="pf-ccbtn" onclick="pfPop('pf-subs')" style="display:none;font-size:.7rem;letter-spacing:1px;">CC</button>
-        <button class="pf-q" id="pf-abtn" onclick="pfPop('pf-audio')" style="display:none" title="Audio"><svg width="17" height="17" fill="currentColor" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 8a5 5 0 0 1 0 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19 5a9 9 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-        <button class="pf-q" id="pf-epsbtn" onclick="pfPop('pf-eppanel')" style="display:none" title="Episodes"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-        <button class="pf-q" id="pf-qbtn" onclick="pfPop('pf-menu')">HD</button>
-        <button class="pf-q" id="pf-sbtn" onclick="pfPop('pf-speed')">1x</button>
-        <button class="pf-btn" id="pf-pip" onclick="pfTogglePip()"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2.5"/><rect x="12" y="12" width="7" height="5" rx="1" fill="currentColor" stroke="none"/></svg></button>
-        <button class="pf-btn" id="pf-fs" onclick="pfToggleFull()"></button>
+        <button class="pf-eps-toggle" id="pf-epsbtn" style="display:none" onclick="pfToggleEps()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="M10.3 9.4v5.2l4.5-2.6z" fill="currentColor" stroke="none"/></svg><span data-i18n="info.episodes">Episodes</span></button>
+        <div class="pf-ctl-r">
+          <button class="pf-q" id="pf-sbtn" onclick="pfPop('pf-speed')">1x</button>
+          <button class="pf-btn" id="pf-pip" onclick="pfTogglePip()"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2.5"/><rect x="12" y="12" width="7" height="5" rx="1" fill="currentColor" stroke="none"/></svg></button>
+          <button class="pf-btn" id="pf-fs" onclick="pfToggleFull()"></button>
+        </div>
       </div>
     </div>
 
     <div class="pf-pop" id="pf-menu"></div>
+    <div class="pf-pop" id="pf-av"></div>
     <div class="pf-pop" id="pf-speed"></div>
-    <div class="pf-pop" id="pf-subs"></div>
-    <div class="pf-pop" id="pf-audio"></div>
-    <div class="pf-pop" id="pf-eppanel"></div>
+
+    <div id="pf-eps-full">
+      <div class="pf-eps-head">
+        <div class="pf-eps-head-l"><h2 id="pf-eps-title" data-i18n="info.episodes">Episodes</h2><p id="pf-eps-show"></p></div>
+        <div class="pf-eps-head-r">
+          <span class="pf-autonext"><span data-i18n="player.autoNext">Autoplay next</span><button type="button" class="pf-switch on" id="pf-autonext" onclick="pfToggleAutoNext(event)"></button></span>
+          <button class="pf-eps-close" onclick="pfToggleEps(false)" aria-label="Close"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        </div>
+      </div>
+      <div class="pf-eps-body">
+        <div class="pf-eps-seasons" id="pf-eps-seasons"></div>
+        <div class="pf-eps-list" id="pf-eps-list"></div>
+      </div>
+    </div>
 
     <div id="pf-spinner"><div class="pf-ring"></div><div id="pf-status" data-i18n="player.connecting">Connecting…</div></div>
     <div id="pf-osd"></div>
+    <div id="pf-brandmark">SCREENIFY<em>+</em></div>
 
     <div class="pf-panel" id="pf-error">
       <h3 id="pf-err-title" data-i18n="player.errTitle">Playback unavailable</h3>
@@ -996,22 +1096,74 @@ const FAB_SUN='<svg width="20" height="20" fill="none" stroke="currentColor" str
 const FAB_MOON='<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.4 14.2A8.5 8.5 0 0 1 9.8 3.6a8.5 8.5 0 1 0 10.6 10.6z" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function pfSyncThemeFab(){ const f=document.getElementById('theme-fab'); if(f)f.innerHTML=document.documentElement.classList.contains('light')?FAB_MOON:FAB_SUN; }
 function pfToggleTheme(){ setTheme(document.documentElement.classList.contains('light')?'dark':'light'); }
-/* ── subtitle (CC) appearance settings ── */
+/* ── subtitle (CC) appearance settings — custom renderer, site fonts, preview ── */
+const CC_SIZES=[1,1.15,1.35,1.6];
+const CC_POS_PCTS=['3.5%','8%','13.5%','19%'];
+const CC_SAMPLES={en:'This is how your subtitles will look.',ara:'هكذا ستظهر الترجمة لديك.',fre:'Voici à quoi ressembleront vos sous-titres.',tur:'Altyazılarınız böyle görünecek.'};
+function ccNormSize(v){ let n=parseFloat(v); if(isNaN(n))n=1.15; let best=CC_SIZES[0],d=99; CC_SIZES.forEach(s=>{ const dd=Math.abs(s-n); if(dd<d){ d=dd; best=s; } }); return best; }
+function ccGet(){
+  let col=localStorage.getItem('splus_cc_color')||'#ffffff'; if(col==='#ffe100')col='#ffe14d';
+  let bgv=localStorage.getItem('splus_cc_bg'); if(bgv==='0.95')bgv='1';
+  return { size:ccNormSize(localStorage.getItem('splus_cc_size')||'1.15'),
+    col:col,
+    bg:(bgv==null?'0':bgv),
+    stroke:(localStorage.getItem('splus_cc_stroke')==null?'1':(localStorage.getItem('splus_cc_stroke')==='1'?'1':'0')),
+    pos:(localStorage.getItem('splus_cc_pos')==null?'1':localStorage.getItem('splus_cc_pos')) };
+}
 function pfApplyCC(){
-  const size=localStorage.getItem('splus_cc_size')||'1.35';
-  const col=localStorage.getItem('splus_cc_color')||'#ffffff';
-  const bgv=localStorage.getItem('splus_cc_bg'); const bg=(bgv==null?'0.55':bgv);
-  const bgc=(+bg<=0)?'rgba(0,0,0,0)':('rgba(0,0,0,'+bg+')');
+  const c=ccGet();
+  const bgc=(+c.bg<=0)?'rgba(0,0,0,0)':('rgba(0,0,0,'+c.bg+')');
   const rs=document.documentElement.style;
-  rs.setProperty('--cc-size',size+'em'); rs.setProperty('--cc-col',col); rs.setProperty('--cc-bg',bgc);
+  let pi=parseInt(c.pos); if(isNaN(pi)||pi<0||pi>3)pi=1;
+  rs.setProperty('--cc-size',String(c.size));
+  rs.setProperty('--cc-col',c.col);
+  rs.setProperty('--cc-bg',bgc);
+  rs.setProperty('--cc-pos',CC_POS_PCTS[pi]);
+  rs.setProperty('--cc-sh', c.stroke==='1'
+    ? '.05em .05em 0 rgba(0,0,0,.85),-.05em -.05em 0 rgba(0,0,0,.85),.05em -.05em 0 rgba(0,0,0,.85),-.05em .05em 0 rgba(0,0,0,.85),.03em 0 0 rgba(0,0,0,.85),0 .03em 0 rgba(0,0,0,.85),0 .12em .3em rgba(0,0,0,.45)'
+    : '0 1px 3px rgba(0,0,0,.55)');
 }
 function setCCSetting(k,v){
-  const key={size:'splus_cc_size',color:'splus_cc_color',bg:'splus_cc_bg'}[k]; if(!key)return;
-  try{localStorage.setItem(key,v);}catch(e){}
-  pfApplyCC(); toast(t('toast.saved'));
+  const key={size:'splus_cc_size',color:'splus_cc_color',bg:'splus_cc_bg',stroke:'splus_cc_stroke',pos:'splus_cc_pos'}[k];
+  if(!key)return;
+  try{ localStorage.setItem(key,String(v)); }catch(e){}
+  pfApplyCC(); ccRepaintAll();
+}
+function ccReset(){ ['splus_cc_size','splus_cc_color','splus_cc_bg','splus_cc_stroke','splus_cc_pos','splus_cc_prev_lang'].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} }); pfApplyCC(); ccRepaintAll(); toast(t('toast.saved')); }
+function ccRepaintAll(){
+  pfApplyCC();
+  const pb=document.getElementById('cc-page-body'); if(pb)pb.innerHTML=ccPanelHTML();
+  if(typeof PF!=='undefined'&&PF&&PF.ccViewOpen&&PF.els&&PF.els.av)pfViewCC();
+}
+function setCCPrevLang(l){ try{ localStorage.setItem('splus_cc_prev_lang',l); }catch(e){} ccRepaintAll(); }
+function ccChipsRow(label,opts,cur,key){
+  return '<div class="pf-set-row"><span class="pf-set-lab">'+esc(label)+'</span><div class="pf-chips">'
+    +opts.map(o=>'<button class="pf-chip'+(String(o[0])===String(cur)?' on':'')+'" onclick="setCCSetting(\''+key+'\',\''+String(o[0]).replace(/'/g,"\\'")+'\');ccRepaintAll()">'+esc(o[1])+'</button>').join('')
+    +'</div></div>';
+}
+function ccPreviewHTML(){
+  const dfl={en:'en',ar:'ara',fr:'fre',tr:'tur'}[UI_LANG]||'en';
+  const cur=localStorage.getItem('splus_cc_prev_lang')||dfl;
+  const chips=[['en','sublang.en'],['ara','sublang.ara'],['fre','sublang.fre'],['tur','sublang.tur']]
+    .map(o=>'<button class="pf-chip'+(cur===o[0]?' on':'')+'" onclick="setCCPrevLang(\''+o[0]+'\')">'+esc(t(o[1]))+'</button>').join('');
+  return '<div class="pf-set-row"><span class="pf-set-lab">'+esc(t('cc.preview'))+'</span>'
+    +'<div class="pf-cc-prev"><div class="cc-prev-screen"><div class="pf-cc-live" dir="auto"><span>'+esc(CC_SAMPLES[cur]||CC_SAMPLES.en)+'</span></div></div></div>'
+    +'<div class="pf-chips">'+chips+'</div></div>';
+}
+function ccPanelHTML(){
+  const c=ccGet();
+  return ccChipsRow(t('settings.ccSize'),[['1',t('cc.s')],['1.15',t('cc.m')],['1.35',t('cc.l')],['1.6',t('cc.xl')]],c.size,'size')
+    +ccChipsRow(t('settings.ccColor'),[['#ffffff',t('cc.white')],['#ffe14d',t('cc.yellow')]],c.col,'color')
+    +ccChipsRow(t('settings.ccBg'),[['0',t('cc.none')],['0.55',t('cc.dim')],['1',t('cc.solid')]],c.bg,'bg')
+    +ccChipsRow(t('cc.stroke'),[['1',t('cc.on')],['0',t('cc.off')]],c.stroke,'stroke')
+    +ccChipsRow(t('cc.pos'),[['0',t('cc.p0')],['1',t('cc.p1')],['2',t('cc.p2')],['3',t('cc.p3')]],c.pos,'pos')
+    +ccPreviewHTML()
+    +'<div class="pf-set-row" style="padding-top:2px;"><button class="modal-btn-secondary" style="width:auto;padding:9px 18px;margin:0;align-self:flex-start;" onclick="ccReset()">'+esc(t('cc.reset'))+'</button></div>';
 }
 function initI18n(){
   applyLangDom();
+  pfApplyCC();
+  const ccb=document.getElementById('cc-page-body'); if(ccb)ccb.innerHTML=ccPanelHTML();
   if(!UI_LANG){ const ov=document.getElementById('lang-chooser');
     if(ov){ ov.classList.add('on');
       const nav=(navigator.language||'en').toLowerCase().slice(0,2); const sug=LANGS[nav]?nav:'en';
@@ -1044,7 +1196,7 @@ en:{
  "player.play":"Play","player.pause":"Pause","player.muted":"Muted","player.unmuted":"Unmuted","player.volume":"Volume {{p}}%","player.speed":"Speed {{s}}x","player.jump":"Jump · {{time}}",
  "player.qualityAuto":"Quality · Auto","player.qualityH":"Quality","player.quality":"Quality · {{q}}","player.switching":"Switching to {{q}}…","player.streamSource":"Stream source","player.autoQuality":"Auto quality","player.auto":"Auto","player.adaptive":"adaptive","player.fixed":"fixed by source",
  "player.audioTrack":"Audio track…","player.subtitles":"Subtitles…","player.episodes":"Episodes…","player.playbackSpeed":"Playback speed","player.normal":"Normal","player.audioTrackH":"Audio track","player.singleAudio":"This stream has a single audio track.","player.audioOsd":"Audio · {{name}}","player.audioN":"Audio {{n}}",
- "player.subsHeader":"Subtitles · OpenSubtitles","player.subsOff":"Off","player.searchingSubs":"Searching OpenSubtitles…","player.noSubs":"No subtitles found for this title.","player.subsOffOsd":"Subtitles off","player.subsOsd":"Subtitles · {{name}}","player.subN":"OpenSubtitles {{n}}",
+ "player.subsHeader":"Subtitles","player.subsOff":"Off","player.searchingSubs":"Searching OpenSubtitles…","player.noSubs":"No subtitles found for this title.","player.subsOffOsd":"Subtitles off","player.subsOsd":"Subtitles · {{name}}","player.subN":"OpenSubtitles {{n}}","player.serverH":"Server","player.audioSubs":"Audio & subtitles","player.autoNext":"Autoplay next","player.autoNextOn":"Autoplay next: on","player.autoNextOff":"Autoplay next: off","player.epCount":"eps.","player.playingNow":"Now playing","player.subLook":"Customize subtitles","player.back":"Back",
  "player.noEpData":"No episode data for this show.","player.season":"Season {{n}}","player.epsFail":"Could not load episodes. Check your connection.","player.epsFail2":"Could not load episodes.","player.noEps":"No episodes.","player.loadingSE":"Loading S{{s}} · E{{e}}…","player.episode":"Episode {{n}}",
  "player.noSoundTrack":"No sound — trying another audio track…","player.noAudio":"No audio in this stream","player.noSoundSwitch":"No sound — switching stream…","player.audioFixed":"Audio fixed · {{q}}","player.reconnecting":"Reconnecting · {{q}}…","player.reconnected":"Reconnected · {{q}}","player.secondPass":"(2nd pass)",
  "player.fetching":"Fetching streams…","player.cantReach":"Could not reach Screenify+","player.cantReachMsg":"The stream sources did not respond. Check your connection — retrying usually fixes it.","player.noStream":"No compatible stream found","player.noStreamMsg":"No playable stream was found for this title right now. Try again in a minute.","player.starting":"Starting {{q}} stream…","player.tryingNext":"{{q}} unavailable — trying next…","player.resumedOsd":"Resumed · {{time}}","player.noPlay":"No stream played this time","player.noPlayMsg":"Tried {{n}} stream source(s) — none could play right now. Retrying usually helps.","player.autoRetry":"Auto-retrying in {{n}}s…","player.interrupted":"Stream interrupted","player.interruptedMsg":"The connection dropped and the sources did not recover automatically.",
@@ -1052,7 +1204,7 @@ en:{
  "cat.all":"All","cat.trending":"Trending","cat.movies":"Movies","cat.series":"Series","cat.anime":"Anime",
  "row.cont":"Continue Watching","row.moments":"Trending Moments+","row.trAll":"Trending","row.netflix":"Netflix Originals","row.apple":"Apple TV+","row.popMov":"Popular Movies","row.popTv":"Popular Shows","row.arTr":"Arabic & Turkish","row.action":"Action Movies","row.scifi":"Sci-Fi","row.drama":"TV Dramas","row.anime":"Anime","row.actionAnime":"Action Anime",
  "row.mystery":"Mystery Movies","row.fantasy":"Fantasy","row.war":"War Movies","row.western":"Westerns","row.history":"Historical","row.music":"Music","row.bollywood":"Bollywood","row.koreanMov":"Korean Movies","row.turkishMov":"Turkish Movies","row.arabicMov":"Arabic Movies","row.scifiTv":"Sci-Fi Shows","row.comedyTv":"TV Comedies","row.mysteryTv":"Mystery Shows","row.animTv":"Animated Series","row.talkTv":"Talk Shows","row.familyTv":"Family Shows","row.animeMovTop":"Top Animated Films","row.animeScifi":"Sci-Fi Anime","row.animeComedy":"Comedy Anime","row.animeDrama":"Drama Anime","row.animeMystery":"Mystery Anime",
- "settings.subs":"Subtitles","settings.subsDesc":"Adjust how subtitles look in the player.","settings.ccSize":"Subtitle size","cc.s":"Small","cc.m":"Medium","cc.l":"Large","cc.xl":"Extra large","settings.ccColor":"Subtitle color","cc.white":"White","cc.yellow":"Yellow","settings.ccBg":"Subtitle background","cc.none":"None","cc.dim":"Dim","cc.solid":"Solid box",
+ "settings.subs":"Subtitles","settings.subsDesc":"Adjust how subtitles look in the player.","settings.ccSize":"Subtitle size","cc.s":"Small","cc.m":"Medium","cc.l":"Large","cc.xl":"Extra large","settings.ccColor":"Subtitle color","cc.white":"White","cc.yellow":"Yellow","settings.ccBg":"Subtitle background","cc.none":"None","cc.dim":"Dim","cc.solid":"Solid box","cc.stroke":"Text stroke","cc.on":"On","cc.off":"Off","cc.pos":"Subtitle position","cc.p0":"Low","cc.p1":"Default","cc.p2":"High","cc.p3":"Higher","cc.preview":"Live preview","cc.reset":"Reset to default","cc.fontHint":"Subtitles automatically use the Screenify+ fonts — Plus Jakarta Sans for Latin text and IBM Plex Sans Arabic for Arabic.",
  "row.topMov":"Top Rated Movies","row.inTheaters":"In Theaters","row.coming":"Coming Soon","row.comedy":"Comedy Movies","row.horror":"Horror","row.romance":"Romance","row.thriller":"Thriller","row.docu":"Documentaries","row.family":"Family Movies","row.topTv":"Top Rated Series","row.airing":"Airing Today","row.onAir":"On The Air","row.turkish":"Turkish Series","row.arabic":"Arabic Series","row.korean":"K-Drama","row.crime":"Crime Series","row.reality":"Reality TV","row.topAnime":"Top Rated Anime","row.animeMov":"Anime Movies"
 },
 ar:{
@@ -1080,7 +1232,7 @@ ar:{
  "player.play":"تشغيل","player.pause":"إيقاف مؤقت","player.muted":"تم كتم الصوت","player.unmuted":"تم تشغيل الصوت","player.volume":"الصوت {{p}}%","player.speed":"السرعة {{s}}x","player.jump":"انتقال إلى · {{time}}",
  "player.qualityAuto":"الجودة · تلقائي","player.qualityH":"الجودة","player.quality":"الجودة · {{q}}","player.switching":"جارٍ التبديل إلى {{q}}…","player.streamSource":"مصدر البث","player.autoQuality":"جودة تلقائية","player.auto":"تلقائي","player.adaptive":"تكيّفي","player.fixed":"ثابتة من المصدر",
  "player.audioTrack":"مسار الصوت…","player.subtitles":"الترجمة…","player.episodes":"الحلقات…","player.playbackSpeed":"سرعة التشغيل","player.normal":"عادي","player.audioTrackH":"مسار الصوت","player.singleAudio":"هذا البث يحتوي على مسار صوت واحد فقط.","player.audioOsd":"الصوت · {{name}}","player.audioN":"صوت {{n}}",
- "player.subsHeader":"الترجمة · OpenSubtitles","player.subsOff":"إيقاف","player.searchingSubs":"جارٍ البحث في OpenSubtitles…","player.noSubs":"لا توجد ترجمة متاحة لهذا العنوان.","player.subsOffOsd":"إيقاف الترجمة","player.subsOsd":"الترجمة · {{name}}","player.subN":"OpenSubtitles {{n}}",
+ "player.subsHeader":"الترجمة","player.subsOff":"إيقاف","player.searchingSubs":"جارٍ البحث في OpenSubtitles…","player.noSubs":"لا توجد ترجمة متاحة لهذا العنوان.","player.subsOffOsd":"إيقاف الترجمة","player.subsOsd":"الترجمة · {{name}}","player.subN":"OpenSubtitles {{n}}","player.serverH":"السيرفر","player.audioSubs":"الصوت والترجمة","player.autoNext":"تشغيل الحلقة التالية تلقائياً","player.autoNextOn":"التشغيل التلقائي: مفعّل","player.autoNextOff":"التشغيل التلقائي: معطّل","player.epCount":"حلقة","player.playingNow":"يُعرض الآن","player.subLook":"تخصيص مظهر الترجمة","player.back":"رجوع",
  "player.noEpData":"لا توجد بيانات حلقات لهذا المسلسل.","player.season":"الموسم {{n}}","player.epsFail":"تعذر تحميل الحلقات. تحقق من اتصالك.","player.epsFail2":"تعذر تحميل الحلقات.","player.noEps":"لا توجد حلقات.","player.loadingSE":"جارٍ تحميل الموسم {{s}} · الحلقة {{e}}…","player.episode":"الحلقة {{n}}",
  "player.noSoundTrack":"لا يوجد صوت — جارٍ تجربة مسار صوت آخر…","player.noAudio":"لا يوجد صوت في هذا البث","player.noSoundSwitch":"لا يوجد صوت — جارٍ تبديل البث…","player.audioFixed":"تم إصلاح الصوت · {{q}}","player.reconnecting":"جارٍ إعادة الاتصال · {{q}}…","player.reconnected":"تمت إعادة الاتصال · {{q}}","player.secondPass":"(المحاولة الثانية)",
  "player.fetching":"جارٍ جلب البثوث…","player.cantReach":"تعذر الوصول إلى Screenify+","player.cantReachMsg":"لم تستجب مصادر البث. تحقق من اتصالك — إعادة المحاولة تحل المشكلة عادةً.","player.noStream":"لا يوجد بث متوافق","player.noStreamMsg":"لم يُعثر على بث قابل للتشغيل لهذا العنوان حالياً. حاول مرة أخرى بعد قليل.","player.starting":"جارٍ بدء بث {{q}}…","player.tryingNext":"{{q}} غير متاح — جارٍ تجربة التالي…","player.resumedOsd":"استئناف · {{time}}","player.noPlay":"لم يُشغَّل أي بث هذه المرة","player.noPlayMsg":"تم تجربة {{n}} من مصادر البث — لم يعمل أي منها حالياً. إعادة المحاولة تفيد عادةً.","player.autoRetry":"إعادة المحاولة تلقائياً بعد {{n}} ثانية…","player.interrupted":"انقطع البث","player.interruptedMsg":"انقطع الاتصال ولم تتعافَ المصادر تلقائياً.",
@@ -1088,7 +1240,7 @@ ar:{
  "cat.all":"الكل","cat.trending":"الرائج","cat.movies":"أفلام","cat.series":"مسلسلات","cat.anime":"أنمي",
  "row.cont":"متابعة المشاهدة","row.moments":"لحظات+ الرائجة","row.trAll":"الرائج الآن","row.netflix":"أصليات Netflix","row.apple":"Apple TV+","row.popMov":"أفلام شائعة","row.popTv":"مسلسلات شائعة","row.arTr":"عربي وتركي","row.action":"أفلام أكشن","row.scifi":"خيال علمي","row.drama":"مسلسلات دراما","row.anime":"أنمي","row.actionAnime":"أنمي أكشن",
  "row.mystery":"أفلام غموض","row.fantasy":"فانتازيا","row.war":"أفلام حرب","row.western":"غربيون","row.history":"تاريخية","row.music":"موسيقى","row.bollywood":"بوليوود","row.koreanMov":"أفلام كورية","row.turkishMov":"أفلام تركية","row.arabicMov":"أفلام عربية","row.scifiTv":"مسلسلات خيال علمي","row.comedyTv":"كوميديا تلفزيونية","row.mysteryTv":"مسلسلات غموض","row.animTv":"مسلسلات متحركة","row.talkTv":"برامج حوارية","row.familyTv":"مسلسلات عائلية","row.animeMovTop":"أفضل أفلام الأنيميشن","row.animeScifi":"أنمي خيال علمي","row.animeComedy":"أنمي كوميدي","row.animeDrama":"أنمي دراما","row.animeMystery":"أنمي غموض",
- "settings.subs":"الترجمة","settings.subsDesc":"اضبط شكل الترجمة في المشغّل.","settings.ccSize":"حجم الترجمة","cc.s":"صغير","cc.m":"متوسط","cc.l":"كبير","cc.xl":"كبير جداً","settings.ccColor":"لون الترجمة","cc.white":"أبيض","cc.yellow":"أصفر","settings.ccBg":"خلفية الترجمة","cc.none":"بدون","cc.dim":"خفيف","cc.solid":"خلفية معتمة",
+ "settings.subs":"الترجمة","settings.subsDesc":"اضبط شكل الترجمة في المشغّل.","settings.ccSize":"حجم الترجمة","cc.s":"صغير","cc.m":"متوسط","cc.l":"كبير","cc.xl":"كبير جداً","settings.ccColor":"لون الترجمة","cc.white":"أبيض","cc.yellow":"أصفر","settings.ccBg":"خلفية الترجمة","cc.none":"بدون","cc.dim":"خفيف","cc.solid":"خلفية معتمة","cc.stroke":"حدود النص","cc.on":"مفعّل","cc.off":"معطّل","cc.pos":"موضع الترجمة","cc.p0":"منخفض","cc.p1":"افتراضي","cc.p2":"مرتفع","cc.p3":"أعلى","cc.preview":"معاينة مباشرة","cc.reset":"إعادة التعيين الافتراضية","cc.fontHint":"تستخدم الترجمة خطوط Screenify+ تلقائياً — Plus Jakarta Sans للنص اللاتيني و IBM Plex Sans Arabic للنص العربي.",
  "row.topMov":"أفلام الأعلى تقييماً","row.inTheaters":"في السينما","row.coming":"قريباً","row.comedy":"أفلام كوميدية","row.horror":"رعب","row.romance":"رومانسي","row.thriller":"إثارة","row.docu":"أفلام وثائقية","row.family":"أفلام عائلية","row.topTv":"مسلسلات الأعلى تقييماً","row.airing":"يُعرض اليوم","row.onAir":"على الهواء","row.turkish":"مسلسلات تركية","row.arabic":"مسلسلات عربية","row.korean":"دراما كورية","row.crime":"مسلسلات جريمة","row.reality":"برامج واقعية","row.topAnime":"أفضل الأنمي","row.animeMov":"أفلام أنمي"
 },
 fr:{
@@ -1116,7 +1268,7 @@ fr:{
  "player.play":"Lecture","player.pause":"Pause","player.muted":"Son coupé","player.unmuted":"Son activé","player.volume":"Volume {{p}} %","player.speed":"Vitesse {{s}}x","player.jump":"Saut · {{time}}",
  "player.qualityAuto":"Qualité · Auto","player.qualityH":"Qualité","player.quality":"Qualité · {{q}}","player.switching":"Passage à {{q}}…","player.streamSource":"Source du flux","player.autoQuality":"Qualité auto","player.auto":"Auto","player.adaptive":"adaptatif","player.fixed":"imposée par la source",
  "player.audioTrack":"Piste audio…","player.subtitles":"Sous-titres…","player.episodes":"Épisodes…","player.playbackSpeed":"Vitesse de lecture","player.normal":"Normale","player.audioTrackH":"Piste audio","player.singleAudio":"Ce flux ne contient qu'une seule piste audio.","player.audioOsd":"Audio · {{name}}","player.audioN":"Piste {{n}}",
- "player.subsHeader":"Sous-titres · OpenSubtitles","player.subsOff":"Désactivés","player.searchingSubs":"Recherche sur OpenSubtitles…","player.noSubs":"Aucun sous-titre trouvé pour ce titre.","player.subsOffOsd":"Sous-titres désactivés","player.subsOsd":"Sous-titres · {{name}}","player.subN":"OpenSubtitles {{n}}",
+ "player.subsHeader":"Sous-titres","player.subsOff":"Désactivés","player.searchingSubs":"Recherche sur OpenSubtitles…","player.noSubs":"Aucun sous-titre trouvé pour ce titre.","player.subsOffOsd":"Sous-titres désactivés","player.subsOsd":"Sous-titres · {{name}}","player.subN":"OpenSubtitles {{n}}","player.serverH":"Serveur","player.audioSubs":"Audio et sous-titres","player.autoNext":"Épisode suivant auto","player.autoNextOn":"Lecture auto : activée","player.autoNextOff":"Lecture auto : désactivée","player.epCount":"ép.","player.playingNow":"En lecture","player.subLook":"Personnaliser les sous-titres","player.back":"Retour",
  "player.noEpData":"Aucune donnée d'épisodes pour cette série.","player.season":"Saison {{n}}","player.epsFail":"Impossible de charger les épisodes. Vérifiez votre connexion.","player.epsFail2":"Impossible de charger les épisodes.","player.noEps":"Aucun épisode.","player.loadingSE":"Chargement S{{s}} · E{{e}}…","player.episode":"Épisode {{n}}",
  "player.noSoundTrack":"Pas de son — essai d'une autre piste audio…","player.noAudio":"Pas d'audio dans ce flux","player.noSoundSwitch":"Pas de son — changement de flux…","player.audioFixed":"Audio corrigé · {{q}}","player.reconnecting":"Reconnexion · {{q}}…","player.reconnected":"Reconnecté · {{q}}","player.secondPass":"(2e passe)",
  "player.fetching":"Récupération des flux…","player.cantReach":"Impossible de joindre Screenify+","player.cantReachMsg":"Les sources n'ont pas répondu. Vérifiez votre connexion — réessayer résout généralement le problème.","player.noStream":"Aucun flux compatible","player.noStreamMsg":"Aucun flux lisible n'a été trouvé pour ce titre pour le moment. Réessayez dans une minute.","player.starting":"Démarrage du flux {{q}}…","player.tryingNext":"{{q}} indisponible — essai du suivant…","player.resumedOsd":"Reprise · {{time}}","player.noPlay":"Aucun flux n'a pu être lu","player.noPlayMsg":"{{n}} source(s) essayée(s) — aucune n'a fonctionné pour le moment. Réessayer aide généralement.","player.autoRetry":"Nouvel essai dans {{n}} s…","player.interrupted":"Flux interrompu","player.interruptedMsg":"La connexion a été perdue et les sources ne se sont pas rétablies automatiquement.",
@@ -1124,7 +1276,7 @@ fr:{
  "cat.all":"Tout","cat.trending":"Tendances","cat.movies":"Films","cat.series":"Séries","cat.anime":"Animés",
  "row.cont":"Continuer à regarder","row.moments":"Moments+ tendance","row.trAll":"Tendances","row.netflix":"Originaux Netflix","row.apple":"Apple TV+","row.popMov":"Films populaires","row.popTv":"Séries populaires","row.arTr":"Arabe & Turc","row.action":"Films d'action","row.scifi":"Science-fiction","row.drama":"Dramas TV","row.anime":"Animés","row.actionAnime":"Animés d'action",
  "row.mystery":"Films mystère","row.fantasy":"Fantastique","row.war":"Films de guerre","row.western":"Westerns","row.history":"Historiques","row.music":"Musique","row.bollywood":"Bollywood","row.koreanMov":"Films coréens","row.turkishMov":"Films turcs","row.arabicMov":"Films arabes","row.scifiTv":"Séries SF","row.comedyTv":"Comédies TV","row.mysteryTv":"Séries mystère","row.animTv":"Séries d'animation","row.talkTv":"Talk-shows","row.familyTv":"Séries familiales","row.animeMovTop":"Meilleurs films d'animation","row.animeScifi":"Animés SF","row.animeComedy":"Animés comédie","row.animeDrama":"Animés drame","row.animeMystery":"Animés mystère",
- "settings.subs":"Sous-titres","settings.subsDesc":"Ajustez l'apparence des sous-titres dans le lecteur.","settings.ccSize":"Taille des sous-titres","cc.s":"Petite","cc.m":"Moyenne","cc.l":"Grande","cc.xl":"Très grande","settings.ccColor":"Couleur des sous-titres","cc.white":"Blanc","cc.yellow":"Jaune","settings.ccBg":"Arrière-plan des sous-titres","cc.none":"Aucun","cc.dim":"Léger","cc.solid":"Boîte opaque",
+ "settings.subs":"Sous-titres","settings.subsDesc":"Ajustez l'apparence des sous-titres dans le lecteur.","settings.ccSize":"Taille des sous-titres","cc.s":"Petite","cc.m":"Moyenne","cc.l":"Grande","cc.xl":"Très grande","settings.ccColor":"Couleur des sous-titres","cc.white":"Blanc","cc.yellow":"Jaune","settings.ccBg":"Arrière-plan des sous-titres","cc.none":"Aucun","cc.dim":"Léger","cc.solid":"Boîte opaque","cc.stroke":"Contours du texte","cc.on":"Activé","cc.off":"Désactivé","cc.pos":"Position des sous-titres","cc.p0":"Basse","cc.p1":"Par défaut","cc.p2":"Haute","cc.p3":"Très haute","cc.preview":"Aperçu en direct","cc.reset":"Réinitialiser","cc.fontHint":"Les sous-titres utilisent automatiquement les polices Screenify+ — Plus Jakarta Sans pour le texte latin et IBM Plex Sans Arabic pour l'arabe.",
  "row.topMov":"Films les mieux notés","row.inTheaters":"Au cinéma","row.coming":"Prochainement","row.comedy":"Comédies","row.horror":"Horreur","row.romance":"Romance","row.thriller":"Thrillers","row.docu":"Documentaires","row.family":"Films famille","row.topTv":"Séries les mieux notées","row.airing":"Diffusées aujourd'hui","row.onAir":"À l'antenne","row.turkish":"Séries turques","row.arabic":"Séries arabes","row.korean":"K-Drama","row.crime":"Séries policières","row.reality":"Télé-réalité","row.topAnime":"Animés les mieux notés","row.animeMov":"Films d'animé"
 },
 tr:{
@@ -1152,7 +1304,7 @@ tr:{
  "player.play":"Oynat","player.pause":"Duraklat","player.muted":"Ses kapatıldı","player.unmuted":"Ses açıldı","player.volume":"Ses {{p}}%","player.speed":"Hız {{s}}x","player.jump":"Atla · {{time}}",
  "player.qualityAuto":"Kalite · Otomatik","player.qualityH":"Kalite","player.quality":"Kalite · {{q}}","player.switching":"{{q}} kalitesine geçiliyor…","player.streamSource":"Yayın kaynağı","player.autoQuality":"Otomatik kalite","player.auto":"Otomatik","player.adaptive":"uyarlanabilir","player.fixed":"kaynak sabitler",
  "player.audioTrack":"Ses parçası…","player.subtitles":"Altyazılar…","player.episodes":"Bölümler…","player.playbackSpeed":"Oynatma hızı","player.normal":"Normal","player.audioTrackH":"Ses parçası","player.singleAudio":"Bu yayında tek bir ses parçası var.","player.audioOsd":"Ses · {{name}}","player.audioN":"Ses {{n}}",
- "player.subsHeader":"Altyazılar · OpenSubtitles","player.subsOff":"Kapalı","player.searchingSubs":"OpenSubtitles'te aranıyor…","player.noSubs":"Bu içerik için altyazı bulunamadı.","player.subsOffOsd":"Altyazılar kapatıldı","player.subsOsd":"Altyazılar · {{name}}","player.subN":"OpenSubtitles {{n}}",
+ "player.subsHeader":"Altyazılar","player.subsOff":"Kapalı","player.searchingSubs":"OpenSubtitles'te aranıyor…","player.noSubs":"Bu içerik için altyazı bulunamadı.","player.subsOffOsd":"Altyazılar kapatıldı","player.subsOsd":"Altyazılar · {{name}}","player.subN":"OpenSubtitles {{n}}","player.serverH":"Sunucu","player.audioSubs":"Ses ve altyazı","player.autoNext":"Sonraki bölüm otomatik","player.autoNextOn":"Otomatik oynatma: açık","player.autoNextOff":"Otomatik oynatma: kapalı","player.epCount":"bölüm","player.playingNow":"Şimdi oynatılıyor","player.subLook":"Altyazı görünümünü özelleştir","player.back":"Geri",
  "player.noEpData":"Bu dizi için bölüm verisi yok.","player.season":"Sezon {{n}}","player.epsFail":"Bölümler yüklenemedi. Bağlantınızı kontrol edin.","player.epsFail2":"Bölümler yüklenemedi.","player.noEps":"Bölüm yok.","player.loadingSE":"S{{s}} · B{{e}} yükleniyor…","player.episode":"Bölüm {{n}}",
  "player.noSoundTrack":"Ses yok — başka bir ses parçası deneniyor…","player.noAudio":"Bu yayında ses yok","player.noSoundSwitch":"Ses yok — yayın değiştiriliyor…","player.audioFixed":"Ses düzeltildi · {{q}}","player.reconnecting":"Yeniden bağlanıyor · {{q}}…","player.reconnected":"Yeniden bağlandı · {{q}}","player.secondPass":"(2. deneme)",
  "player.fetching":"Yayınlar alınıyor…","player.cantReach":"Screenify+'a ulaşılamadı","player.cantReachMsg":"Yayın kaynakları yanıt vermedi. Bağlantınızı kontrol edin — genellikle yeniden denemek çözer.","player.noStream":"Uygun yayın bulunamadı","player.noStreamMsg":"Bu içerik için şu anda oynatılabilir bir yayın bulunamadı. Bir dakika sonra tekrar deneyin.","player.starting":"{{q}} yayını başlatılıyor…","player.tryingNext":"{{q}} kullanılamıyor — sonraki deneniyor…","player.resumedOsd":"Devam · {{time}}","player.noPlay":"Bu kez hiçbir yayın oynatılamadı","player.noPlayMsg":"{{n}} yayın kaynağı denendi — şu an hiçbiri oynatılamadı. Yeniden denemek genellikle işe yarar.","player.autoRetry":"{{n}} sn içinde otomatik yeniden deneme…","player.interrupted":"Yayın kesildi","player.interruptedMsg":"Bağlantı koptu ve kaynaklar kendiliğinden kurtulamadı.",
@@ -1160,7 +1312,7 @@ tr:{
  "cat.all":"Tümü","cat.trending":"Trendler","cat.movies":"Filmler","cat.series":"Diziler","cat.anime":"Anime",
  "row.cont":"İzlemeye Devam Et","row.moments":"Trend Moments+","row.trAll":"Trendler","row.netflix":"Netflix Orijinalleri","row.apple":"Apple TV+","row.popMov":"Popüler Filmler","row.popTv":"Popüler Diziler","row.arTr":"Arapça & Türkçe","row.action":"Aksiyon Filmleri","row.scifi":"Bilim Kurgu","row.drama":"TV Dramaları","row.anime":"Anime","row.actionAnime":"Aksiyon Anime",
  "row.mystery":"Gizem Filmleri","row.fantasy":"Fantastik","row.war":"Savaş Filmleri","row.western":"Westernler","row.history":"Tarihi","row.music":"Müzik","row.bollywood":"Bollywood","row.koreanMov":"Kore Filmleri","row.turkishMov":"Türk Filmleri","row.arabicMov":"Arap Filmleri","row.scifiTv":"Bilim Kurgu Dizileri","row.comedyTv":"TV Komedileri","row.mysteryTv":"Gizem Dizileri","row.animTv":"Animasyon Dizileri","row.talkTv":"Talk Showlar","row.familyTv":"Aile Dizileri","row.animeMovTop":"En İyi Animasyon Filmleri","row.animeScifi":"Bilim Kurgu Anime","row.animeComedy":"Komedi Anime","row.animeDrama":"Drama Anime","row.animeMystery":"Gizem Anime",
- "settings.subs":"Altyazılar","settings.subsDesc":"Oynatıcıdaki altyazı görünümünü ayarlayın.","settings.ccSize":"Altyazı boyutu","cc.s":"Küçük","cc.m":"Orta","cc.l":"Büyük","cc.xl":"Çok büyük","settings.ccColor":"Altyazı rengi","cc.white":"Beyaz","cc.yellow":"Sarı","settings.ccBg":"Altyazı arka planı","cc.none":"Yok","cc.dim":"Hafif","cc.solid":"Dolgu kutusu",
+ "settings.subs":"Altyazılar","settings.subsDesc":"Oynatıcıdaki altyazı görünümünü ayarlayın.","settings.ccSize":"Altyazı boyutu","cc.s":"Küçük","cc.m":"Orta","cc.l":"Büyük","cc.xl":"Çok büyük","settings.ccColor":"Altyazı rengi","cc.white":"Beyaz","cc.yellow":"Sarı","settings.ccBg":"Altyazı arka planı","cc.none":"Yok","cc.dim":"Hafif","cc.solid":"Dolgu kutusu","cc.stroke":"Metin konturu","cc.on":"Açık","cc.off":"Kapalı","cc.pos":"Altyazı konumu","cc.p0":"Alt","cc.p1":"Varsayılan","cc.p2":"Yüksek","cc.p3":"Daha yüksek","cc.preview":"Canlı önizleme","cc.reset":"Varsayılana sıfırla","cc.fontHint":"Altyazılar otomatik olarak Screenify+ yazı tiplerini kullanır — Latin metni için Plus Jakarta Sans, Arapça için IBM Plex Sans Arabic.",
  "row.topMov":"En Yüksek Puanlı Filmler","row.inTheaters":"Sinemalarda","row.coming":"Yakında","row.comedy":"Komedi Filmleri","row.horror":"Korku","row.romance":"Romantik","row.thriller":"Gerilim","row.docu":"Belgeseller","row.family":"Aile Filmleri","row.topTv":"En Yüksek Puanlı Diziler","row.airing":"Bugün Yayında","row.onAir":"Yayında","row.turkish":"Türk Dizileri","row.arabic":"Arap Dizileri","row.korean":"K-Drama","row.crime":"Suç Dizileri","row.reality":"Reality Şovlar","row.topAnime":"En İyi Animeler","row.animeMov":"Anime Filmleri"
 }
 };
@@ -1255,6 +1407,8 @@ const PF_SVG_VOLL='<svg width="22" height="22" fill="currentColor" viewBox="0 0 
 const PF_SVG_MUTE='<svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3z"/><line x1="16" y1="9" x2="22" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="22" y1="9" x2="16" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const PF_SVG_FS='<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
 const PF_SVG_FSX='<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 8h3a2 2 0 0 0 2-2V3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M21 16h-3a2 2 0 0 0-2 2v3"/></svg>';
+const PF_SVG_RW10='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11.6 4.4a7.8 7.8 0 1 1-7.4 5.7"/><path d="M4.6 4.6v5.6h5.6"/></svg>';
+const PF_SVG_FF10='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="transform:scaleX(-1)"><path d="M11.6 4.4a7.8 7.8 0 1 1-7.4 5.7"/><path d="M4.6 4.6v5.6h5.6"/></svg>';
 
 const PF_HLS_CFG=()=>({enableWorker:true,lowLatencyMode:false,maxBufferLength:45,maxMaxBufferLength:150,backBufferLength:60,
   startLevel:-1,abrEwmaDefaultEstimate:1500000,abrBandWidthFactor:.9,abrBandWidthUpFactor:.8,
@@ -1267,16 +1421,18 @@ function pfInit(){
   const g=id=>document.getElementById(id);
   PF.v=g('pf-video');
   PF.els={stage:g('pf-stage'),poster:g('pf-poster'),spin:g('pf-spinner'),status:g('pf-status'),osd:g('pf-osd'),
-    title:g('pf-title'),sub:g('pf-sub'),badge:g('pf-srcbadge'),seek:g('pf-seek'),seekPlay:g('pf-seek-play'),
+    title:g('pf-title'),sub:g('pf-sub'),seek:g('pf-seek'),seekPlay:g('pf-seek-play'),
     seekBuf:g('pf-seek-buf'),thumb:g('pf-thumb'),bubble:g('pf-bubble'),cur:g('pf-cur'),dur:g('pf-dur'),
-    big:g('pf-bigplay'),menu:g('pf-menu'),speedP:g('pf-speed'),err:g('pf-error'),errT:g('pf-err-title'),
+    big:g('pf-bigplay'),menu:g('pf-menu'),av:g('pf-av'),speedP:g('pf-speed'),epsFull:g('pf-eps-full'),
+    err:g('pf-error'),errT:g('pf-err-title'),
     errM:g('pf-err-msg'),nextP:g('pf-next'),nextT:g('pf-next-title'),cring:g('pf-cring'),cnum:g('pf-cnum'),
     ripL:g('pf-rip-l'),ripR:g('pf-rip-r'),vol:g('pf-vol'),mute:g('pf-mute'),playBtn:g('pf-play'),
-    qbtn:g('pf-qbtn'),sbtn:g('pf-sbtn'),fs:g('pf-fs'),pip:g('pf-pip'),nxt:g('pf-nextbtn')};
+    qbtn:g('pf-qbtn'),qlabel:g('pf-qlabel'),sbtn:g('pf-sbtn'),fs:g('pf-fs'),pip:g('pf-pip'),nxt:g('pf-nextbtn')};
   PF.els.playBtn.innerHTML=PF_SVG_PLAY;
-  document.getElementById('pf-b10').innerHTML=PF_SVG_RW;
-  document.getElementById('pf-f10').innerHTML=PF_SVG_FF;
+  document.getElementById('pf-b10').innerHTML=PF_SVG_RW10+'<span class="pf-skipnum">10</span>';
+  document.getElementById('pf-f10').innerHTML=PF_SVG_FF10+'<span class="pf-skipnum">10</span>';
   PF.els.fs.innerHTML=PF_SVG_FS;
+  PF.autoNext=localStorage.getItem('lwa_pf_autonext')!=='0';
   const sv=localStorage.getItem('lwa_pf_vol'); PF.v.volume=sv==null?1:Math.max(0,Math.min(1,+sv));
   PF.v.muted=localStorage.getItem('lwa_pf_mute')==='1';
   PF.els.vol.value=PF.v.muted?0:PF.v.volume;
@@ -1285,14 +1441,14 @@ function pfInit(){
   if(!document.pictureInPictureEnabled)PF.els.pip.style.display='none';
   if(matchMedia('(pointer:coarse)').matches)PF.els.stage.classList.add('touch');
 
-  PF.v.addEventListener('timeupdate',()=>{ if(PF.seeking)return; pfPaintProgress();
+  PF.v.addEventListener('timeupdate',()=>{ pfCCPaint(); if(PF.seeking)return; pfPaintProgress();
     if(PF.v.duration&&Date.now()-PF.saveLast>5000){PF.saveLast=Date.now();pfSaveProgress(PF.v.currentTime,PF.v.duration);} });
   PF.v.addEventListener('progress',pfPaintBuf);
   PF.v.addEventListener('loadedmetadata',()=>{ PF.els.dur.textContent=pfFmt(PF.v.duration); pfSyncAudio(); });
   PF.v.addEventListener('waiting',()=>{ if(PF.open&&!PF.v.paused)pfSpin(true,t('player.buffering')); });
   PF.v.addEventListener('playing',()=>{ if(PF.open){pfSpin(false);PF.els.poster.classList.add('hide');PF.els.big.classList.add('hide');PF.els.playBtn.innerHTML=PF_SVG_PAUSE;pfStartAudioWatch();} });
   PF.v.addEventListener('pause',()=>{ PF.els.big.classList.remove('hide'); PF.els.playBtn.innerHTML=PF_SVG_PLAY; if(PF.ui!==undefined)pfShowUI(); });
-  PF.v.addEventListener('ended',()=>{ if(PF.curP&&PF.curP.t==='tv'&&PF.nextEp)pfShowNext(); else pfShowUI(); });
+  PF.v.addEventListener('ended',()=>{ if(PF.curP&&PF.curP.t==='tv'&&PF.nextEp&&PF.autoNext!==false)pfShowNext(); else pfShowUI(); });
   PF.v.addEventListener('error',()=>{ if(PF.teardown)return; if(PF.open&&!PF.busy)pfQueueReattach(); });
   document.addEventListener('fullscreenchange',()=>{ PF.els.fs.innerHTML=document.fullscreenElement?PF_SVG_FSX:PF_SVG_FS; });
   document.addEventListener('visibilitychange',()=>{ if(document.hidden&&PF.open&&PF.v.duration)pfSaveProgress(PF.v.currentTime,PF.v.duration); });
@@ -1317,17 +1473,17 @@ function pfInit(){
   PF.els.stage.addEventListener('pointermove',ev=>{ if(ev.pointerType==='touch')return; if(!PF.ui)pfShowUI(); else pfScheduleHide(); });
   PF.els.stage.addEventListener('click',ev=>{
     if(Date.now()-PF.lastTouch<600)return;
-    if(ev.target.closest('#pf-bottom,#pf-top,.pf-pop,.pf-panel,#pf-bigplay,#pf-spinner'))return;
-    PF.v.paused?PF.v.play():PF.v.pause(); pfShowUI();
+    if(ev.target.closest('#pf-bottom,#pf-top,.pf-pop,.pf-panel,#pf-bigplay,#pf-spinner,#pf-eps-full'))return;
+    const pv=PF.v; if(pv.paused){ const p=pv.play(); if(p&&p.catch)p.catch(()=>{}); } else pv.pause(); pfShowUI();
   });
   PF.els.stage.addEventListener('dblclick',ev=>{
     if(Date.now()-PF.lastTouch<600)return;
-    if(ev.target.closest('#pf-bottom,#pf-top,.pf-pop,.pf-panel,#pf-bigplay,#pf-spinner'))return;
+    if(ev.target.closest('#pf-bottom,#pf-top,.pf-pop,.pf-panel,#pf-bigplay,#pf-spinner,#pf-eps-full'))return;
     pfToggleFull();
   });
   PF.els.stage.addEventListener('pointerup',ev=>{
     if(ev.pointerType!=='touch')return; PF.lastTouch=Date.now();
-    if(ev.target.closest('#pf-bottom,#pf-top,.pf-pop,.pf-panel,#pf-bigplay,#pf-spinner'))return;
+    if(ev.target.closest('#pf-bottom,#pf-top,.pf-pop,.pf-panel,#pf-bigplay,#pf-spinner,#pf-eps-full'))return;
     const now=Date.now(),w=innerWidth,x=ev.clientX;
     if(now-PF.tapT<330&&Math.abs(x-PF.tapX)<90){
       clearTimeout(PF.tapTimer); PF.tapT=0;
@@ -1350,11 +1506,11 @@ function pfInit(){
     else if(k==='arrowdown'){ e.preventDefault(); pfBumpVol(-.05); }
     else if(k==='m'){ pfToggleMute(); }
     else if(k==='f'){ pfToggleFull(); }
-    else if(k==='c'){ pfPop('pf-subs'); }
-    else if(k==='a'){ pfPop('pf-audio'); }
-    else if(k==='e'){ if(PF.curP&&PF.curP.t==='tv')pfPop('pf-eppanel'); }
+    else if(k==='c'){ pfPop('pf-av'); }
+    else if(k==='a'){ pfPop('pf-av'); }
+    else if(k==='e'){ pfToggleEps(); }
     else if(k==='n'){ if(PF.nextEp)pfGoNext(); }
-    else if(k==='escape'){ if(document.fullscreenElement)document.exitFullscreen().catch(()=>{}); else closePlayer(); }
+    else if(k==='escape'){ const ef=document.getElementById('pf-eps-full'); if(ef&&ef.classList.contains('on'))pfToggleEps(false); else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{}); else closePlayer(); }
     else if(/^[0-9]$/.test(k)&&PF.v.duration){ PF.v.currentTime=PF.v.duration*(+k/10); pfOSD(t('player.jump',{time:pfFmt(PF.v.currentTime)})); }
   });
 }
@@ -1364,10 +1520,11 @@ function pfFmt(t){ t=Math.max(0,Math.floor(t||0)); const h=Math.floor(t/3600),m=
 let pfOsdT=null;
 function pfOSD(txt){ const o=PF.els.osd; if(!o)return; o.textContent=txt; o.classList.add('show'); clearTimeout(pfOsdT); pfOsdT=setTimeout(()=>o.classList.remove('show'),1000); }
 function pfSpin(on,msg){ const s=PF.els.spin; if(!s)return; s.style.display=on?'flex':'none'; if(msg)PF.els.status.textContent=msg; if(on&&PF.els.big)PF.els.big.classList.add('hide'); }
-function pfBadge(txt){ const b=PF.els.badge,q=PF.els.qbtn; if(b)b.textContent='Screenify+ · '+txt; if(q)q.textContent=txt; }
+function pfBadge(txt){ pfQLabel(txt); }
+function pfQLabel(txt){ const q=PF.els&&PF.els.qlabel; if(q&&txt)q.textContent=txt; }
 function pfVolIcon(){ const v=PF.v; if(!v||!PF.els.mute)return; PF.els.mute.innerHTML=(v.muted||v.volume===0)?PF_SVG_MUTE:(v.volume<.5?PF_SVG_VOLL:PF_SVG_VOLH); }
 function pfShowUI(){ PF.ui=true; PF.els.stage.classList.add('ui'); pfScheduleHide(); }
-function pfHideUI(){ PF.ui=false; PF.els.stage.classList.remove('ui'); PF.els.menu.classList.remove('open'); PF.els.speedP.classList.remove('open'); }
+function pfHideUI(){ PF.ui=false; PF.els.stage.classList.remove('ui'); PF.els.menu.classList.remove('open'); PF.els.av.classList.remove('open'); PF.els.speedP.classList.remove('open'); }
 function pfToggleUI(){ PF.ui?pfHideUI():pfShowUI(); }
 function pfScheduleHide(){ clearTimeout(PF.hideTmr); PF.hideTmr=setTimeout(()=>{ if(PF.open&&!PF.v.paused&&!PF.seeking)pfHideUI(); },3200); }
 function pfRipple(dir){ const r=dir<0?PF.els.ripL:PF.els.ripR; r.classList.remove('go'); void r.offsetWidth; r.classList.add('go'); }
@@ -1390,15 +1547,14 @@ function pfToggleFull(){ const st=PF.els.stage;
   else if(PF.v.webkitEnterFullscreen){ PF.v.webkitEnterFullscreen(); } }
 function pfTogglePip(){ if(document.pictureInPictureElement)document.exitPictureInPicture().catch(()=>{});
   else if(document.pictureInPictureEnabled)PF.v.requestPictureInPicture().catch(()=>{}); }
-function pfPop(id){ const ids=['pf-menu','pf-speed','pf-subs','pf-audio','pf-eppanel'];
+function pfPop(id){ const ids=['pf-menu','pf-speed','pf-av'];
   if(id==='pf-menu')pfBuildMenu(); else if(id==='pf-speed')pfBuildSpeed();
-  else if(id==='pf-subs')pfBuildSubs(); else if(id==='pf-audio')pfBuildAudio();
-  else if(id==='pf-eppanel')pfBuildEps();
+  else if(id==='pf-av')pfBuildAV();
   const el=document.getElementById(id);
   ids.forEach(x=>{ if(x!==id){ const o=document.getElementById(x); if(o)o.classList.remove('open'); } });
   el.classList.toggle('open'); pfShowUI(); }
 function pfSetSpeed(sp){ PF.speed=sp; PF.v.playbackRate=sp; PF.els.sbtn.textContent=sp+'x'; localStorage.setItem('lwa_pf_speed',sp); pfPop('pf-speed'); pfOSD(t('player.speed',{s:sp})); }
-function pfSetLevel(i){ const h=PF.hls; if(!h)return; h.currentLevel=i; pfPop('pf-menu'); pfOSD(i===-1?t('player.qualityAuto'):t('player.quality',{q:((h.levels[i]&&h.levels[i].height)||'')+'p'})); }
+function pfSetLevel(i){ const h=PF.hls; if(!h)return; h.currentLevel=i; pfQLabel(i===-1?t('player.auto'):((h.levels[i]&&h.levels[i].height)||'')+'p'); pfPop('pf-menu'); pfOSD(i===-1?t('player.qualityAuto'):t('player.quality',{q:((h.levels[i]&&h.levels[i].height)||'')+'p'})); }
 function pfPickSource(i){ if(i===PF.srcIdx){ pfPop('pf-menu'); return; }
   const pos=PF.v.currentTime; PF.els.menu.classList.remove('open');
   PF.audioTried={}; PF.audioSwapN=0; PF.audioFallbackN=0;
@@ -1406,25 +1562,28 @@ function pfPickSource(i){ if(i===PF.srcIdx){ pfPop('pf-menu'); return; }
   pfKillHls(); PF.srcIdx=i; pfBadge(PF.sources[i].label);
   pfAttach(PF.sources[i],pos).then(()=>{ PF.busy=false; pfOnUp(); pfOSD(PF.sources[i].label+' · '+pfFmt(pos)); })
     .catch(()=>{ PF.busy=false; pfReattach(); }); }
+function pfQTag(hh){ return hh>=2160?'4K':hh>=1080?'Full HD':hh>=720?'HD':hh>=480?'SD':''; }
 function pfBuildMenu(){ const h=PF.hls,lv=h?h.levels:[];
-  let html='<div class="pf-pop-h">'+t('player.streamSource')+'</div>';
-  PF.sources.forEach((s,i)=>{ html+=`<div class="pf-pop-i${i===PF.srcIdx?' on':''}" onclick="pfPickSource(${i})">${s.label}<small>${s.tag}</small></div>`; });
+  let q='<p class="pf-mini-h">'+t('player.qualityH')+'</p><div class="pf-col-list">';
   if(h&&lv.length>1){
-    html+='<div class="pf-pop-div"></div><div class="pf-pop-h">'+t('player.autoQuality')+'</div>';
-    html+=`<div class="pf-pop-i${h.currentLevel===-1?' on':''}" onclick="pfSetLevel(-1)">${t('player.auto')}<small>${t('player.adaptive')}</small></div>`;
-    lv.forEach((l,i)=>{ if(l.height)html+=`<div class="pf-pop-i${h.currentLevel===i?' on':''}" onclick="pfSetLevel(${i})">${l.height}p<small>${Math.round((l.bitrate||0)/1000)} kbps</small></div>`; });
-  } else if(h&&lv.length===1&&lv[0].height){
-    html+=`<div class="pf-pop-div"></div><div class="pf-pop-h">${t('player.qualityH')}</div><div class="pf-pop-i on">${lv[0].height}p<small>${t('player.fixed')}</small></div>`;
+    q+=`<div class="pf-pop-i${h.currentLevel===-1?' on':''}" onclick="pfSetLevel(-1)"><span class="pf-it"><span class="pf-it-t">${t('player.auto')}</span><span class="pf-it-s">${t('player.adaptive')}</span></span></div>`;
+    lv.map((l,i)=>({i,h:l.height,b:l.bitrate||0})).filter(x=>x.h).sort((a,b)=>b.h-a.h).forEach(x=>{
+      q+=`<div class="pf-pop-i${h.currentLevel===x.i?' on':''}" onclick="pfSetLevel(${x.i})"><span class="pf-it"><span class="pf-it-t">${x.h}p</span><span class="pf-it-s">${pfQTag(x.h)}</span></span></div>`;
+    });
+  } else {
+    const cur=(h&&lv[0]&&lv[0].height)?lv[0].height+'p':(PF.sources[PF.srcIdx]?esc(PF.sources[PF.srcIdx].label):'HD');
+    q+=`<div class="pf-pop-i on"><span class="pf-it"><span class="pf-it-t">${cur}</span><span class="pf-it-s">${t('player.fixed')}</span></span></div>`;
   }
-  html+='<div class="pf-pop-div"></div>';
-  html+='<div class="pf-pop-i" onclick="pfPop(\'pf-audio\')">'+t('player.audioTrack')+'</div>';
-  html+='<div class="pf-pop-i" onclick="pfPop(\'pf-subs\')">'+t('player.subtitles')+'</div>';
-  if(PF.curP&&PF.curP.t==='tv')html+='<div class="pf-pop-i" onclick="pfPop(\'pf-eppanel\')">'+t('player.episodes')+'</div>';
-  PF.els.menu.innerHTML=html;
+  q+='</div>';
+  let s='<p class="pf-mini-h">'+t('player.serverH')+'</p><div class="pf-col-list">';
+  if(PF.sources.length)PF.sources.forEach((src,i)=>{ s+=`<div class="pf-pop-i${i===PF.srcIdx?' on':''}" onclick="pfPickSource(${i})"><span class="pf-it"><span class="pf-it-t">${esc(src.label)}</span><span class="pf-it-s">${esc(src.tag||'')}</span></span></div>`; });
+  else s+='<div class="pf-loadrow">'+t('loading')+'</div>';
+  s+='</div>';
+  PF.els.menu.innerHTML='<div class="pf-cols"><div class="pf-col">'+q+'</div><div class="pf-col">'+s+'</div></div>';
 }
-function pfBuildSpeed(){ let html='<div class="pf-pop-h">'+t('player.playbackSpeed')+'</div>';
-  [0.5,0.75,1,1.25,1.5,1.75,2].forEach(sp=>{ html+=`<div class="pf-pop-i${PF.speed===sp?' on':''}" onclick="pfSetSpeed(${sp})">${sp===1?t('player.normal'):sp+'x'}</div>`; });
-  PF.els.speedP.innerHTML=html;
+function pfBuildSpeed(){ let html='<p class="pf-mini-h">'+t('player.playbackSpeed')+'</p><div class="pf-col-list">';
+  [0.5,0.75,1,1.25,1.5,1.75,2].forEach(sp=>{ html+=`<div class="pf-pop-i${PF.speed===sp?' on':''}" onclick="pfSetSpeed(${sp})"><span class="pf-it"><span class="pf-it-t">${sp===1?t('player.normal'):sp+'x'}</span></span></div>`; });
+  PF.els.speedP.innerHTML=html+'</div>';
 }
 
 /* ── audio track chooser ── */
@@ -1438,25 +1597,34 @@ function pfSyncAudio(){
     PF.audioSel=arr.map((tr,i)=>({id:i,name:tr.label||tr.language||t('player.audioN',{n:i+1}),lang:tr.language||'',ch:'',el:tr}));
     const on=arr.findIndex(x=>x.enabled); PF.audioIdx=on>=0?on:0;
   }
-  const b=document.getElementById('pf-abtn');
-  if(b)b.style.display=PF.audioSel.length>1?'flex':'none';
-  const menu=document.getElementById('pf-audio');
-  if(menu&&menu.classList.contains('open'))pfBuildAudio();
+  const menu=document.getElementById('pf-av');
+  if(menu&&menu.classList.contains('open')){ const c=document.getElementById('pf-av-a'); if(c)c.innerHTML=pfAudioHTML(); }
 }
-function pfBuildAudio(){
-  let html='<div class="pf-pop-h">'+t('player.audioTrackH')+'</div>';
+function pfAudioHTML(){
+  let html='<p class="pf-mini-h">'+t('player.audioTrackH')+'</p><div class="pf-col-list">';
   if(!PF.audioSel.length)html+='<div class="pf-loadrow">'+t('player.singleAudio')+'</div>';
-  else PF.audioSel.forEach((t,i)=>{
-    const cur=PF.hls?t.id===PF.hls.audioTrack:i===PF.audioIdx;
-    html+=`<div class="pf-pop-i${cur?' on':''}" onclick="pfPickAudio(${i})">${esc(t.name)}${t.ch?(t.ch==='6'?'<small>5.1</small>':'<small>'+t.ch+'</small>'):''}</div>`;
+  else PF.audioSel.forEach((tk,i)=>{
+    const cur=PF.hls?tk.id===PF.hls.audioTrack:i===PF.audioIdx;
+    html+=`<div class="pf-pop-i${cur?' on':''}" onclick="pfPickAudio(${i})"><span class="pf-it"><span class="pf-it-t">${esc(tk.name)}</span></span>${tk.ch?(tk.ch==='6'?'<small>5.1</small>':'<small>'+tk.ch+'</small>'):''}</div>`;
   });
-  document.getElementById('pf-audio').innerHTML=html;
+  return html+'</div>';
+}
+function pfBuildAV(){
+  PF.ccViewOpen=false;
+  PF.els.av.innerHTML='<div class="pf-cols"><div class="pf-col" id="pf-av-a">'+pfAudioHTML()+'</div><div class="pf-col" id="pf-av-s">'+pfSubsHTML()+'</div></div>'
+    +'<div class="pf-pop-foot"><div class="pf-pop-i" onclick="pfViewCC()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17.5 7H20M4 17h4.5M13 17h7"/><circle cx="15.2" cy="7" r="2.3"/><circle cx="10.8" cy="17" r="2.3"/></svg><span class="pf-it"><span class="pf-it-t">'+t('player.subLook')+'</span></span></div></div>';
+  if(!PF.subGroups)pfSubsFetchFill();
+}
+function pfViewCC(){
+  const el=PF.els.av; if(!el)return;
+  PF.ccViewOpen=true;
+  el.innerHTML='<div class="pf-backrow"><button class="pf-backbtn" onclick="pfBuildAV()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 19l-7-7 7-7"/></svg>'+t('player.back')+'</button><p class="pf-mini-h">'+t('player.subLook')+'</p></div>'+ccPanelHTML();
 }
 function pfPickAudio(i){
   const tk=PF.audioSel[i]; if(!tk)return;
   if(PF.hls&&PF.hls.audioTracks&&PF.hls.audioTracks.length>1){ PF.hls.audioTrack=tk.id; }
   else if(tk.el){ try{ Array.from(PF.v.audioTracks).forEach(a=>{a.enabled=(a===tk.el);}); }catch(e){} }
-  PF.audioIdx=i; pfPop('pf-audio'); pfOSD(t('player.audioOsd',{name:tk.name}));
+  PF.audioIdx=i; const c=document.getElementById('pf-av-a'); if(c)c.innerHTML=pfAudioHTML(); pfOSD(t('player.audioOsd',{name:tk.name}));
 }
 
 /* ── subtitles via OpenSubtitles ── */
@@ -1482,8 +1650,33 @@ function pfSrt2Vtt(t){
 function pfSubOff(){
   const v=PF.v; if(v){ try{ for(let i=0;i<v.textTracks.length;i++)v.textTracks[i].mode='disabled'; }catch(e){} }
   const t=document.getElementById('pf-cc-track'); if(t)t.remove();
-  PF.subLang=''; PF.subIdx=-1;
+  const box=document.getElementById('pf-ccbox'); if(box){ box.innerHTML=''; box.classList.remove('on'); }
+  PF.ccLast=''; PF.subLang=''; PF.subIdx=-1;
   const cb=document.getElementById('pf-ccbtn'); if(cb)cb.style.color='#fff';
+}
+/* custom CC renderer — draws active cues into #pf-ccbox (site fonts, user size/pos/stroke) */
+function pfCCPaint(){
+  const box=document.getElementById('pf-ccbox'); if(!box||!PF.v)return;
+  let txt='';
+  try{
+    const tr=document.getElementById('pf-cc-track');
+    const tt=tr&&tr.track;
+    if(tt&&tt.activeCues&&tt.activeCues.length){
+      const parts=[];
+      for(let i=0;i<tt.activeCues.length;i++){ const cu=tt.activeCues[i]; if(cu&&cu.text)parts.push(String(cu.text).replace(/<[^>]*>/g,'').replace(/\s+$/,'')); }
+      txt=parts.join('\n');
+    }
+  }catch(e){}
+  if(txt===PF.ccLast)return;
+  PF.ccLast=txt;
+  if(txt){ box.innerHTML='<span>'+esc(txt)+'</span>'; box.classList.add('on'); }
+  else { box.innerHTML=''; box.classList.remove('on'); }
+}
+function pfHookCCTrack(tr){
+  if(!tr)return;
+  const hook=()=>{ try{ const tt=tr.track; if(tt){ tt.mode='hidden'; if(!tt._ccHook){ tt._ccHook=1; tt.addEventListener('cuechange',pfCCPaint); } pfCCPaint(); } }catch(e){} };
+  tr.addEventListener('load',hook); tr.addEventListener('error',hook);
+  setTimeout(hook,60); setTimeout(hook,500);
 }
 async function pfLoadSubTrack(s,idx){
   try{
@@ -1495,39 +1688,39 @@ async function pfLoadSubTrack(s,idx){
     tr.id='pf-cc-track'; tr.kind='subtitles'; tr.label=(idx>0?subName(s.lang)+' · '+t('player.subN',{n:idx+1}):subName(s.lang)); tr.srclang=s.lang||'en';
     tr.src=URL.createObjectURL(new Blob([txt],{type:'text/vtt'}));
     PF.v.appendChild(tr);
-    setTimeout(()=>{ try{ const tts=PF.v.textTracks; for(let i=tts.length-1;i>=0;i--)tts[i].mode='disabled'; if(tts.length)tts[tts.length-1].mode='showing'; }catch(e){} },80);
+    pfHookCCTrack(tr);
     PF.subLang=s.lang; PF.subIdx=(idx===undefined||idx===null||idx<0)?0:idx;
     const cb=document.getElementById('pf-ccbtn'); if(cb)cb.style.color='var(--accent)';
   }catch(e){ toast(t('toast.subFail')); }
 }
 function pfPickSub(lang,idx){
-  if(lang==='off'){ pfSubOff(); pfPop('pf-subs'); pfOSD(t('player.subsOffOsd')); return; }
+  if(lang==='off'){ pfSubOff(); const c=document.getElementById('pf-av-s'); if(c)c.innerHTML=pfSubsHTML(); pfOSD(t('player.subsOffOsd')); return; }
   const g=PF.subGroups||{}; const arr=g[lang]; if(!arr||!arr.length)return;
   const i=(idx===undefined||idx===null||idx<0||idx>=arr.length)?arr.indexOf(pfBestSub(arr)):idx;
   pfLoadSubTrack(arr[i],i);
-  pfPop('pf-subs'); pfOSD(t('player.subsOsd',{name:(arr.length>1?subName(lang)+' · '+t('player.subN',{n:i+1}):subName(lang))}));
+  const c=document.getElementById('pf-av-s'); if(c)c.innerHTML=pfSubsHTML();
+  pfOSD(t('player.subsOsd',{name:(arr.length>1?subName(lang)+' · '+t('player.subN',{n:i+1}):subName(lang))}));
 }
-function pfBuildSubs(){
-  const el=document.getElementById('pf-subs');
-  const html0='<div class="pf-pop-h">'+t('player.subsHeader')+'</div>'+`<div class="pf-pop-i${!PF.subLang?' on':''}" onclick="pfPickSub('off')">${t('player.subsOff')}</div>`;
+function pfSubsHTML(){
+  let html='<p class="pf-mini-h">'+t('player.subsHeader')+'</p><div class="pf-col-list">';
+  html+=`<div class="pf-pop-i${!PF.subLang?' on':''}" onclick="pfPickSub('off')"><span class="pf-it"><span class="pf-it-t">${t('player.subsOff')}</span></span></div>`;
   const g=PF.subGroups;
-  if(!g){
-    el.innerHTML=html0+'<div class="pf-loadrow">'+t('player.searchingSubs')+'</div>';
-    pfFetchSubs().then(()=>{ if(el.classList.contains('open'))pfBuildSubs(); })
-      .catch(()=>{ if(el.classList.contains('open'))el.innerHTML=html0+'<div class="pf-loadrow">'+t('player.noSubs')+'</div>'; });
-    return;
-  }
+  if(!g){ html+='<div class="pf-loadrow">'+t('player.searchingSubs')+'</div>'; return html+'</div>'; }
   const pref=localStorage.getItem('lwa_pf_sublang')||subLangDefault();
   const langs=Object.keys(g).sort((a,b)=>(b===pref)-(a===pref)||(b==='eng')-(a==='eng')||(b==='ara')-(a==='ara')||(b==='tur')-(a==='tur')||subName(a).localeCompare(subName(b)));
-  let html=html0;
   langs.forEach(l=>{ const arr=g[l];
     /* every subtitle file gets its own entry (OpenSubtitles 1, OpenSubtitles 2, …) so you can switch between them */
-    if(arr.length>1){ arr.forEach((s,i)=>{ const on=(PF.subLang===l&&PF.subIdx===i); html+=`<div class="pf-pop-i${on?' on':''}" onclick="pfPickSub('${l}',${i})">${subName(l)}<small>${t('player.subN',{n:i+1})}</small></div>`; }); }
-    else { const on=(PF.subLang===l&&PF.subIdx===0); html+=`<div class="pf-pop-i${on?' on':''}" onclick="pfPickSub('${l}',0)">${subName(l)}</div>`; }
+    if(arr.length>1){ arr.forEach((s,i)=>{ const on=(PF.subLang===l&&PF.subIdx===i); html+=`<div class="pf-pop-i${on?' on':''}" onclick="pfPickSub('${l}',${i})"><span class="pf-it"><span class="pf-it-t">${subName(l)}</span></span><small>${t('player.subN',{n:i+1})}</small></div>`; }); }
+    else { const on=(PF.subLang===l&&PF.subIdx===0); html+=`<div class="pf-pop-i${on?' on':''}" onclick="pfPickSub('${l}',0)"><span class="pf-it"><span class="pf-it-t">${subName(l)}</span></span></div>`; }
   });
   if(!langs.length)html+='<div class="pf-loadrow">'+t('player.noSubs')+'</div>';
-  el.innerHTML=html;
+  return html+'</div>';
 }
+function pfSubsFetchFill(){
+  pfFetchSubs().then(()=>{ PF.subGroups=PF.subCache[PF.posKey]||{}; const c=document.getElementById('pf-av-s'); if(c&&c.isConnected)pfSubsFetchPaint(c); })
+    .catch(()=>{ const c=document.getElementById('pf-av-s'); if(c&&c.isConnected)c.innerHTML='<p class="pf-mini-h">'+t('player.subsHeader')+'</p><div class="pf-col-list"><div class="pf-loadrow">'+t('player.noSubs')+'</div></div>'; });
+}
+function pfSubsFetchPaint(c){ c.innerHTML=pfSubsHTML(); }
 async function pfAutoSubs(){
   try{
     const pref=localStorage.getItem('lwa_pf_sublang')||subLangDefault();
@@ -1539,34 +1732,60 @@ async function pfAutoSubs(){
   }catch(e){}
 }
 
-/* ── episode chooser (series) ── */
+/* ── episode chooser (series) — full-screen overlay ── */
+function pfToggleEps(force){
+  const el=(PF.els&&PF.els.epsFull)||document.getElementById('pf-eps-full'); if(!el)return;
+  const on=(force===undefined)?!el.classList.contains('on'):!!force;
+  if(on){ if(!PF.curP||PF.curP.t!=='tv')return; pfBuildEps(); }
+  el.classList.toggle('on',on);
+  if(on)pfShowUI();
+}
+function pfToggleAutoNext(ev){
+  if(ev&&ev.stopPropagation)ev.stopPropagation();
+  PF.autoNext=PF.autoNext===false;
+  try{localStorage.setItem('lwa_pf_autonext',PF.autoNext?'1':'0');}catch(e){}
+  const b=document.getElementById('pf-autonext'); if(b)b.classList.toggle('on',PF.autoNext!==false);
+  pfOSD(PF.autoNext!==false?t('player.autoNextOn'):t('player.autoNextOff'));
+}
 async function pfBuildEps(){
   const P=PF.curP; if(!P||P.t!=='tv')return;
-  const el=document.getElementById('pf-eppanel');
-  el.innerHTML='<div class="pf-pop-h">'+t('info.episodes')+'</div><div class="pf-loadrow">'+t('loading')+'</div>';
+  const show=document.getElementById('pf-eps-show'), seasEl=document.getElementById('pf-eps-seasons'), listEl=document.getElementById('pf-eps-list');
+  if(!seasEl||!listEl)return;
+  if(show)show.textContent=P.tt||'';
+  const an=document.getElementById('pf-autonext'); if(an)an.classList.toggle('on',PF.autoNext!==false);
+  seasEl.innerHTML='<div class="pf-loadrow">'+t('loading')+'</div>'; listEl.innerHTML='';
   try{
     if(!PF.showDet||+PF.showDet.id!==+P.id)PF.showDet=await api('/tv/'+P.id);
     const ss=(PF.showDet.seasons||[]).filter(x=>x.season_number>0);
-    if(!ss.length){ el.innerHTML='<div class="pf-pop-h">'+t('info.episodes')+'</div><div class="pf-loadrow">'+t('player.noEpData')+'</div>'; return; }
-    const opts=ss.map(x=>`<option value="${x.season_number}"${x.season_number===P.s?' selected':''}>${esc(x.name||t('player.season',{n:x.season_number}))}</option>`).join('');
-    el.innerHTML=`<div class="pf-pop-h">${t('info.episodes')}</div><select id="pf-ep-season" class="season-sel">${opts}</select><div id="pf-ep-list"><div class="pf-loadrow">${t('loading')}</div></div>`;
-    document.getElementById('pf-ep-season').onchange=function(){ pfRenderEps(+this.value); };
+    if(!ss.length){ seasEl.innerHTML=''; listEl.innerHTML='<div class="pf-loadrow">'+t('player.noEpData')+'</div>'; return; }
+    seasEl.innerHTML=ss.map(x=>`<button type="button" class="pf-season${x.season_number===P.s?' on':''}" data-sn="${x.season_number}" onclick="pfEpsSeason(${x.season_number})"><span>${esc(x.name||t('player.season',{n:x.season_number}))}</span><span class="pf-season-n">${(x.episode_count||'')?x.episode_count+' '+t('player.epCount'):''}</span></button>`).join('');
     await pfRenderEps(P.s);
-  }catch(e){ el.innerHTML='<div class="pf-pop-h">'+t('info.episodes')+'</div><div class="pf-loadrow">'+t('player.epsFail')+'</div>'; }
+  }catch(e){ seasEl.innerHTML=''; listEl.innerHTML='<div class="pf-loadrow">'+t('player.epsFail')+'</div>'; }
+}
+function pfEpsSeason(sn){
+  const P=PF.curP; if(!P)return;
+  document.querySelectorAll('#pf-eps-seasons .pf-season').forEach(b=>b.classList.toggle('on',+b.getAttribute('data-sn')===sn));
+  pfRenderEps(sn);
 }
 async function pfRenderEps(sn){
   const P=PF.curP; if(!P)return;
-  const list=document.getElementById('pf-ep-list'); if(!list)return;
+  const list=document.getElementById('pf-eps-list'); if(!list)return;
+  list.innerHTML='<div class="pf-loadrow">'+t('loading')+'</div>';
   try{
     const k=P.id+'_'+sn;
     if(!mSeasonCache[k]){ const d=await api('/tv/'+P.id+'/season/'+sn); mSeasonCache[k]=d.episodes||[]; }
     const eps=mSeasonCache[k];
-    list.innerHTML=eps.map(x=>`<div class="pf-ep-item${(P.s===sn&&P.e===x.episode_number)?' on':''}" onclick="pfSwitchEpisode(${sn},${x.episode_number})"><img class="pf-ep-thumb" loading="lazy" src="${x.still_path?SM+x.still_path:''}" onerror="this.style.visibility='hidden'"><div style="min-width:0"><div class="pf-ep-name">E${x.episode_number} · ${esc(x.name||t('player.episode',{n:x.episode_number}))}</div><div class="pf-ep-ov">${esc(x.overview||'')}</div></div></div>`).join('')||('<div class="pf-loadrow">'+t('player.noEps')+'</div>');
+    list.innerHTML=eps.map(x=>{
+      const cur=(P.s===sn&&P.e===x.episode_number);
+      return `<div class="pf-ep-card${cur?' on':''}" onclick="pfSwitchEpisode(${sn},${x.episode_number})"><div class="pf-ep-num">${x.episode_number}</div><div class="pf-ep-thumbw"><img class="pf-ep-thumb" loading="lazy" src="${x.still_path?SM+x.still_path:''}" onerror="this.style.visibility='hidden'">${cur?'<span class="pf-ep-live"><i></i>'+t('player.playingNow')+'</span>':''}</div><div class="pf-ep-body"><div class="pf-ep-name">${esc(x.name||t('player.episode',{n:x.episode_number}))}</div><div class="pf-ep-meta">S${sn} E${x.episode_number}${x.runtime?' · '+x.runtime+'m':''}</div><div class="pf-ep-ov">${esc(x.overview||'')}</div></div></div>`;
+    }).join('')||('<div class="pf-loadrow">'+t('player.noEps')+'</div>');
+    const on=list.querySelector('.pf-ep-card.on'); if(on&&on.scrollIntoView){try{on.scrollIntoView({block:'center'});}catch(e){}}
+    if(sn===P.s){ const ce=eps.find(x=>x.episode_number===P.e); if(ce&&ce.name&&PF.els.sub)PF.els.sub.textContent='S'+sn+' E'+P.e+' · '+ce.name; }
   }catch(e){ list.innerHTML='<div class="pf-loadrow">'+t('player.epsFail2')+'</div>'; }
 }
 async function pfSwitchEpisode(sn,ep){
   const P=PF.curP; if(!P)return;
-  document.getElementById('pf-eppanel').classList.remove('open');
+  pfToggleEps(false);
   if(P.s===sn&&P.e===ep)return;
   if(PF.v&&PF.v.duration&&PF.v.currentTime>0)pfSaveProgress(PF.v.currentTime,PF.v.duration);
   P.s=sn; P.e=ep;
@@ -1575,9 +1794,8 @@ async function pfSwitchEpisode(sn,ep){
   PF.resumeAt=(saved&&saved.pos>30&&(!saved.dur||saved.pos<saved.dur*0.95))?saved.pos:0;
   PF.wasResumed=PF.resumeAt>0;
   PF.els.title.textContent=P.tt;
-  PF.els.sub.textContent='S'+sn+' · E'+ep;
-  PF.els.badge.textContent='Screenify+';
-  PF.els.qbtn.textContent='HD';
+  PF.els.sub.textContent='S'+sn+' E'+ep;
+  pfQLabel(t('player.auto'));
   PF.attempts=0; PF.nextEp=null; PF.stall=0; PF.sources=[]; PF.srcIdx=-1; PF.busy=false;
   PF.audioTried={}; PF.audioSwapN=0; PF.audioFallbackN=0; PF.badSrc={}; PF.silentN=0; PF.lastBufEnd=0; PF.subIdx=-1;
   PF.subLang=''; PF.subGroups=null;
@@ -1703,6 +1921,7 @@ async function pfAttach(src,resumeAt){
           try{ const ats=h.audioTracks||[]; if(ats.length>1&&!PF.audioAutoSet){ PF.audioAutoSet=true; const ai=ats.findIndex(t=>/mp4a|aac/i.test(t.audioCodec||'')); if(ai>=0)h.audioTrack=ai; } }catch(e){} });
         h.on(Hls.Events.AUDIO_TRACKS_UPDATED,()=>{ pfSyncAudio(); });
         h.on(Hls.Events.AUDIO_TRACK_SWITCHED,()=>{ if(PF.hls)PF.audioIdx=PF.hls.audioTrack; });
+        h.on(Hls.Events.LEVEL_SWITCHED,(e,d)=>{ try{ const l=h.levels[d.level]; if(l&&l.height)pfQLabel((h.autoLevelEnabled?t('player.auto')+' · ':'')+l.height+'p'); }catch(e){} });
         h.on(Hls.Events.ERROR,(ev,d)=>{
           if(!d.fatal){ return; }
           if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&!h.__rec){ h.__rec=1; try{h.recoverMediaError(); return;}catch(e){} }
@@ -1861,17 +2080,16 @@ function openPlayer(id,ty,s=1,e=1,ttl,p,bd){
   PF.resumeAt=(saved&&saved.pos>30&&(!saved.dur||saved.pos<saved.dur*0.95))?saved.pos:0;
   PF.wasResumed=PF.resumeAt>0;
   PF.els.title.textContent=P.tt;
-  PF.els.sub.textContent=ty==='tv'?('S'+P.s+' · E'+P.e):t('type.movie');
-  PF.els.badge.textContent='Screenify+';
-  PF.els.qbtn.textContent='HD';
+  PF.els.sub.textContent=ty==='tv'?('S'+P.s+' E'+P.e):t('type.movie');
+  pfQLabel(t('player.auto'));
   PF.els.nxt.style.display='none';
   PF.els.err.classList.remove('on'); PF.els.nextP.classList.remove('on');
   PF.els.poster.classList.remove('hide');
   PF.els.poster.style.backgroundImage=P.bd?('url('+LG+P.bd+')'):'none';
   PF.els.cur.textContent='0:00'; PF.els.dur.textContent='0:00';
   PF.els.seekPlay.style.width='0%'; PF.els.seekBuf.style.width='0%';
-  const ab=document.getElementById('pf-abtn'); if(ab)ab.style.display='none';
-  const eb=document.getElementById('pf-epsbtn'); if(eb)eb.style.display=ty==='tv'?'flex':'none';
+  if(PF.els.epsFull)PF.els.epsFull.classList.remove('on');
+  const eb=document.getElementById('pf-epsbtn'); if(eb)eb.style.display=ty==='tv'?'inline-flex':'none';
   const cb=document.getElementById('pf-ccbtn'); if(cb)cb.style.display='flex';
   pfSubOff();
   document.getElementById('player-modal').classList.add('on');
@@ -1886,7 +2104,8 @@ function closePlayer(){
   if(v){ try{ if(!v.paused)v.pause(); }catch(e){}
     if(v.duration&&PF.curP&&v.currentTime>0)pfSaveProgress(v.currentTime,v.duration); }
   clearTimeout(PF.hideTmr); clearTimeout(PF.audioTmr); clearInterval(PF.watchTmr); clearInterval(PF.autoTmr); clearInterval(PF.nextTmr); clearTimeout(PF.reTmr);
-  ['pf-menu','pf-speed','pf-subs','pf-audio','pf-eppanel'].forEach(x=>{ const o=document.getElementById(x); if(o)o.classList.remove('open'); });
+  ['pf-menu','pf-speed','pf-av'].forEach(x=>{ const o=document.getElementById(x); if(o)o.classList.remove('open'); });
+  const ef=document.getElementById('pf-eps-full'); if(ef)ef.classList.remove('on');
   pfSubOff();
   pfCancelNext(); pfKillHls();
   setTimeout(()=>{ PF.teardown=false; },200);
@@ -1984,9 +2203,7 @@ function openSettingsPage() {
   const psub=document.getElementById('pf-prefsub'); if(psub)psub.value=localStorage.getItem('lwa_pf_sublang')||subLangDefault();
   const ls=document.getElementById('pf-lang'); if(ls)ls.value=UI_LANG||'en';
   const th=document.getElementById('pf-theme'); if(th)th.value=(localStorage.getItem('splus_theme')==='light'?'light':'dark');
-  const ccS=document.getElementById('pf-ccsize'); if(ccS)ccS.value=localStorage.getItem('splus_cc_size')||'1.35';
-  const ccC=document.getElementById('pf-cccolor'); if(ccC)ccC.value=localStorage.getItem('splus_cc_color')||'#ffffff';
-  const ccB=document.getElementById('pf-ccbg'); if(ccB)ccB.value=(localStorage.getItem('splus_cc_bg')==null?'0.55':localStorage.getItem('splus_cc_bg'));
+  const ccb=document.getElementById('cc-page-body'); if(ccb)ccb.innerHTML=ccPanelHTML();
   srcCheck(); renderSettingsLayout(); window.scrollTo(0,0);
 }
 function renderSettingsLayout() {
