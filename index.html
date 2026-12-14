@@ -13,7 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<script>try{var __sl=localStorage.getItem('splus_lang');if(__sl==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}else if(__sl){document.documentElement.lang=__sl;}}catch(e){}</script>
+<script>try{var __sl=localStorage.getItem('splus_lang');if(__sl==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}else if(__sl){document.documentElement.lang=__sl;}}catch(e){}
+try{if(localStorage.getItem('splus_theme')==='light')document.documentElement.classList.add('light');}catch(e){}</script>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js" crossorigin="anonymous"></script>
 
 <style>
@@ -479,6 +480,89 @@ html[dir="rtl"] .ip-hero-content { text-align: right; }
 #player-modal { direction: ltr; }
 html[dir="rtl"] #player-modal .pf-pop, html[dir="rtl"] #player-modal .pf-pop *, html[dir="rtl"] #player-modal .pf-panel, html[dir="rtl"] #player-modal .pf-panel * { direction: rtl; }
 html[dir="rtl"] #pf-top .pf-ib svg { transform: scaleX(-1); }
+
+/* ── SEARCH HISTORY ── */
+#sa-history { display: none; margin-bottom: 26px; }
+#sa-history.show { display: block; }
+.sh-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.sh-title { font-size: 0.78rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted); }
+.sh-clear { font-size: 0.8rem; font-weight: 700; color: var(--accent); }
+.sh-clear:hover { text-decoration: underline; }
+.sh-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.sh-chip { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 100px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: var(--text-main); font-size: 0.88rem; font-weight: 600; max-width: 100%; cursor: pointer; }
+.sh-chip svg { flex-shrink: 0; opacity: .55; }
+.sh-chip span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sh-chip:hover { border-color: var(--accent); background: rgba(255,42,64,0.12); }
+.sr-btn { color: var(--text-main); }
+.sr-btn.off { opacity: 0.3; }
+
+/* ── LIGHT MODE (player & moments stay cinematic dark) ── */
+html.light {
+  --base:#f2f3f7; --surface:#e7e8ee; --surface-hover:#dcdde5;
+  --text-main:#16161d; --text-muted:#5d5f6b;
+  --glass-bg:rgba(255,255,255,0.82); --glass-border:rgba(0,0,0,0.08);
+  --accent-glow:rgba(255,42,64,0.3);
+}
+html.light ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.25); }
+html.light #floating-dock { box-shadow: 0 20px 40px rgba(20,22,40,0.18), inset 0 1px 0 rgba(255,255,255,0.75); }
+html.light .dock-item:hover { color: #000; background: rgba(0,0,0,0.06); }
+html.light .dock-divider { background: rgba(0,0,0,0.12); }
+html.light .hero-grad { background: linear-gradient(to top, var(--base) 0%, rgba(242,243,247,0.6) 35%, transparent 70%), linear-gradient(to right, rgba(242,243,247,0.92) 0%, transparent 55%); }
+html[dir="rtl"].light .hero-grad { background: linear-gradient(to top, var(--base) 0%, rgba(242,243,247,0.6) 35%, transparent 70%), linear-gradient(to left, rgba(242,243,247,0.92) 0%, transparent 55%); }
+html.light #hero-title { text-shadow: 0 6px 24px rgba(255,255,255,0.45); }
+html.light #hero-desc { color: rgba(0,0,0,0.72); }
+html.light .hm-t { background: rgba(0,0,0,0.06); }
+html.light .btn-play { background: #16161d; color: #fff; }
+html.light .btn-play:hover { background: var(--accent); color: #fff; }
+html.light .btn-info { background: rgba(0,0,0,0.06); border-color: rgba(0,0,0,0.18); color: var(--text-main); }
+html.light .btn-info:hover { background: rgba(0,0,0,0.12); border-color: var(--text-main); }
+html.light #cat-strip { background: linear-gradient(to bottom, rgba(242,243,247,0.95), transparent); }
+html.light .ctab { border-color: rgba(0,0,0,0.1); background: rgba(0,0,0,0.04); }
+html.light .ctab.on { background: #16161d; color: #fff; border-color: #16161d; box-shadow: 0 5px 15px rgba(0,0,0,0.18); }
+html.light .trend-toggle { background: rgba(0,0,0,0.06); border-color: rgba(0,0,0,0.1); }
+html.light .see-all-btn:hover { color: var(--accent); }
+html.light .cimg { border-color: rgba(0,0,0,0.06); box-shadow: 0 10px 20px rgba(0,0,0,0.15); }
+html.light .card:hover { box-shadow: 0 20px 40px rgba(0,0,0,0.18); }
+html.light .cb { background: rgba(0,0,0,0.55); }
+html.light .cb.pl { background: #16161d; color: #fff; }
+html.light .cont-img-wrap { border-color: rgba(0,0,0,0.06); }
+html.light .cont-remove-btn { background: rgba(0,0,0,0.6); }
+html.light .cont-play-btn { background: #16161d; color: #fff; }
+html.light .skel { background: linear-gradient(90deg,#e2e3e9 0%,#f1f2f6 50%,#e2e3e9 100%); background-size: 200% 100%; }
+html.light .ip-vgrad { background: linear-gradient(to top, var(--base) 0%, rgba(242,243,247,0.35) 35%, transparent 80%); }
+html.light #ip-title { text-shadow: 0 4px 24px rgba(255,255,255,0.45); }
+html.light .ip-chip { background: rgba(0,0,0,0.06); border-color: rgba(0,0,0,0.1); }
+html.light .ip-btn-play { background: #16161d; color: #fff; }
+html.light .ip-btn-icon { background: rgba(0,0,0,0.06); border-color: rgba(0,0,0,0.14); color: var(--text-main); }
+html.light .ip-btn-icon.active { background: var(--accent) !important; border-color: var(--accent) !important; color: #fff !important; }
+html.light .ip-back-btn, html.light .cast-back-btn { background: rgba(0,0,0,0.45); color: #fff; }
+html.light #ip-overview { color: rgba(0,0,0,0.72); }
+html.light .ip-sec-title { color: var(--text-main); }
+html.light .cast-name { color: var(--text-main); }
+html.light .cast-avatar, html.light .ep-thumb { background: #d3d5dc; }
+html.light .epc2 { background: rgba(0,0,0,0.03); border-color: rgba(0,0,0,0.06); }
+html.light .epc2:hover { background: rgba(0,0,0,0.07); }
+html.light .season-sel { background: rgba(0,0,0,0.06); border-color: rgba(0,0,0,0.15); color: var(--text-main); }
+html.light .season-sel option { background: #fff; color: #16161d; }
+html.light .cast-page-bio { color: rgba(0,0,0,0.65); }
+html.light .search-overlay { background: rgba(244,245,248,0.98); }
+html.light .search-input { color: var(--text-main); }
+html.light .search-input-wrap { border-color: rgba(0,0,0,0.15); }
+html.light .search-close { background: rgba(0,0,0,0.08); color: var(--text-main); }
+html.light .sh-chip { background: rgba(0,0,0,0.05); border-color: rgba(0,0,0,0.1); }
+html.light .sh-chip:hover { border-color: var(--accent); background: rgba(255,42,64,0.08); }
+html.light .settings-glass-panel { background: rgba(255,255,255,0.72); border-color: rgba(0,0,0,0.08); }
+html.light .settings-row { background: rgba(0,0,0,0.02); border-color: rgba(0,0,0,0.06); }
+html.light .settings-row:hover { background: rgba(0,0,0,0.05); }
+html.light .modal-box { background: #ffffff; border-color: rgba(0,0,0,0.1); }
+html.light .modal-btn-primary { background: #16161d; color: #fff; }
+html.light .modal-btn-secondary { background: rgba(0,0,0,0.06); color: var(--text-main); }
+html.light .modal-btn-secondary:hover { background: rgba(0,0,0,0.12); }
+html.light .footer-link { color: var(--text-main); }
+html.light .footer-mission { color: rgba(0,0,0,0.6); }
+html.light #lang-chooser { background: radial-gradient(900px 600px at 50% -10%, rgba(255,42,64,0.1), transparent 60%), var(--base); }
+html.light .lc-opt { background: rgba(0,0,0,0.04); border-color: rgba(0,0,0,0.1); }
+html.light .lc-native { color: var(--text-main); }
 </style>
 </head>
 <body>
@@ -569,6 +653,17 @@ html[dir="rtl"] #pf-top .pf-ib svg { transform: scaleX(-1); }
 
 <main id="page-settings" class="page-container" style="padding: 100px 5% 160px; max-width: 800px; margin: 0 auto;">
   <h1 style="font-family: var(--font-head); font-size: 3rem; margin-bottom: 30px;" data-i18n="settings.title">Settings</h1>
+  <div class="settings-glass-panel">
+    <h3 style="margin-bottom:8px;" data-i18n="settings.appearance">Appearance</h3>
+    <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:16px;" data-i18n="settings.appearanceDesc">Switch between dark and light mode.</p>
+    <div class="settings-row">
+      <div style="font-weight:700;" data-i18n="settings.theme">Theme</div>
+      <select id="pf-theme" class="season-sel" onchange="setTheme(this.value)">
+        <option value="dark" data-i18n="settings.themeDark">Dark</option>
+        <option value="light" data-i18n="settings.themeLight">Light</option>
+      </select>
+    </div>
+  </div>
   <div class="settings-glass-panel">
     <h3 style="margin-bottom:8px;" data-i18n="settings.lang">Language</h3>
     <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:16px;" data-i18n="settings.langDesc">Choose the app language. You can change it anytime.</p>
@@ -742,6 +837,7 @@ html[dir="rtl"] #pf-top .pf-ib svg { transform: scaleX(-1); }
   <button class="search-close" onclick="closeSearchBtn()"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
   <div style="max-width:1100px; width:100%; margin:0 auto; height:100%; display:flex; flex-direction:column;">
     <div class="search-input-wrap"><svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input class="search-input" id="sa-search-inp" placeholder="Search..." autocomplete="off" data-i18n-ph="search.ph"></div>
+    <div id="sa-history"></div>
     <div class="search-results-grid" id="sa-grid"></div>
   </div>
 </div>
@@ -791,6 +887,10 @@ function chooseLang(code){ if(!LANGS[code])return; try{localStorage.setItem(LS_L
   const ov=document.getElementById('lang-chooser'); if(ov)ov.classList.add('closing');
   setTimeout(()=>location.reload(),320); }
 function setLang(code){ if(!LANGS[code]||code===UI_LANG)return; try{localStorage.setItem(LS_LANG,code);}catch(e){} location.reload(); }
+function setTheme(v){ try{localStorage.setItem('splus_theme',v);}catch(e){}
+  document.documentElement.classList.toggle('light',v==='light');
+  const m=document.querySelector('meta[name="theme-color"]'); if(m)m.content=v==='light'?'#f2f3f7':'#000000';
+  toast(t('toast.saved')); }
 function initI18n(){
   applyLangDom();
   if(!UI_LANG){ const ov=document.getElementById('lang-chooser');
@@ -810,12 +910,12 @@ en:{
  "settings.title":"Settings","settings.lang":"Language","settings.langDesc":"Choose the app language. You can change it anytime.",
  "settings.sources":"Playback Sources","settings.sourcesDesc":"Everything streams directly from Screenify+ — no third-party embeds, no redirects. Subtitles are fetched from OpenSubtitles.",
  "settings.global":"Screenify+ Global","settings.arTurkish":"Screenify+ Arabic & Turkish","settings.checking":"checking…","settings.connected":"connected","settings.unreachable":"unreachable","settings.check":"Check",
- "settings.prefQuality":"Preferred quality","settings.qAuto":"Auto — highest first","settings.prefSubs":"Preferred subtitles","settings.off":"Off",
+ "settings.prefQuality":"Preferred quality","settings.qAuto":"Auto — highest first","settings.prefSubs":"Preferred subtitles","settings.off":"Off","settings.appearance":"Appearance","settings.appearanceDesc":"Switch between dark and light mode.","settings.theme":"Theme","settings.themeDark":"Dark","settings.themeLight":"Light",
  "settings.homepage":"Homepage Layout","settings.homepageDesc":"Reorder or hide categories on your home screen.","settings.saveLayout":"Save Layout & Refresh","settings.data":"Data Management","settings.clearCont":"Clear Continue Watching","settings.row":"Row",
  "sublang.en":"English","sublang.ara":"Arabic","sublang.tur":"Turkish","sublang.fre":"French",
  "info.trailer":"Trailer","info.list":"List","info.share":"Share","info.inList":"In List","info.collection":"Collection","info.cast":"Cast","info.episodes":"Episodes","info.moreLike":"More Like This","info.comingSoon":"Coming Soon",
  "type.movie":"Movie","type.tv":"TV Show","cast.knownFor":"Known For","cast.actor":"Actor",
- "search.ph":"Search...","search.noResults":"No results found.",
+ "search.ph":"Search...","search.noResults":"No results found.","search.history":"Recent searches","search.clear":"Clear",
  "moments.series":"Series Moment","moments.movie":"Movie Moment","moments.viewInfo":"View Info",
  "trend.today":"Today","trend.week":"This Week",
  "clear.title":"Clear History?","clear.msg":"Remove all titles from Continue Watching. Cannot be undone.","clear.yes":"Yes, Clear All","cancel":"Cancel",
@@ -825,13 +925,14 @@ en:{
  "player.play":"Play","player.pause":"Pause","player.muted":"Muted","player.unmuted":"Unmuted","player.volume":"Volume {{p}}%","player.speed":"Speed {{s}}x","player.jump":"Jump · {{time}}",
  "player.qualityAuto":"Quality · Auto","player.qualityH":"Quality","player.quality":"Quality · {{q}}","player.switching":"Switching to {{q}}…","player.streamSource":"Stream source","player.autoQuality":"Auto quality","player.auto":"Auto","player.adaptive":"adaptive","player.fixed":"fixed by source",
  "player.audioTrack":"Audio track…","player.subtitles":"Subtitles…","player.episodes":"Episodes…","player.playbackSpeed":"Playback speed","player.normal":"Normal","player.audioTrackH":"Audio track","player.singleAudio":"This stream has a single audio track.","player.audioOsd":"Audio · {{name}}","player.audioN":"Audio {{n}}",
- "player.subsHeader":"Subtitles · OpenSubtitles","player.subsOff":"Off","player.searchingSubs":"Searching OpenSubtitles…","player.noSubs":"No subtitles found for this title.","player.subsOffOsd":"Subtitles off","player.subsOsd":"Subtitles · {{name}}",
+ "player.subsHeader":"Subtitles · OpenSubtitles","player.subsOff":"Off","player.searchingSubs":"Searching OpenSubtitles…","player.noSubs":"No subtitles found for this title.","player.subsOffOsd":"Subtitles off","player.subsOsd":"Subtitles · {{name}}","player.subN":"OpenSubtitles {{n}}",
  "player.noEpData":"No episode data for this show.","player.season":"Season {{n}}","player.epsFail":"Could not load episodes. Check your connection.","player.epsFail2":"Could not load episodes.","player.noEps":"No episodes.","player.loadingSE":"Loading S{{s}} · E{{e}}…","player.episode":"Episode {{n}}",
  "player.noSoundTrack":"No sound — trying another audio track…","player.noAudio":"No audio in this stream","player.noSoundSwitch":"No sound — switching stream…","player.audioFixed":"Audio fixed · {{q}}","player.reconnecting":"Reconnecting · {{q}}…","player.reconnected":"Reconnected · {{q}}","player.secondPass":"(2nd pass)",
  "player.fetching":"Fetching streams…","player.cantReach":"Could not reach Screenify+","player.cantReachMsg":"The stream sources did not respond. Check your connection — retrying usually fixes it.","player.noStream":"No compatible stream found","player.noStreamMsg":"No playable stream was found for this title right now. Try again in a minute.","player.starting":"Starting {{q}} stream…","player.tryingNext":"{{q}} unavailable — trying next…","player.resumedOsd":"Resumed · {{time}}","player.noPlay":"No stream played this time","player.noPlayMsg":"Tried {{n}} stream source(s) — none could play right now. Retrying usually helps.","player.autoRetry":"Auto-retrying in {{n}}s…","player.interrupted":"Stream interrupted","player.interruptedMsg":"The connection dropped and the sources did not recover automatically.",
  "player.nowPlaying":"Now playing",
  "cat.all":"All","cat.trending":"Trending","cat.movies":"Movies","cat.series":"Series","cat.anime":"Anime",
- "row.cont":"Continue Watching","row.moments":"Trending Moments+","row.trAll":"Trending","row.netflix":"Netflix Originals","row.apple":"Apple TV+","row.popMov":"Popular Movies","row.popTv":"Popular Shows","row.arTr":"Arabic & Turkish","row.action":"Action Movies","row.scifi":"Sci-Fi","row.drama":"TV Dramas","row.anime":"Anime","row.actionAnime":"Action Anime"
+ "row.cont":"Continue Watching","row.moments":"Trending Moments+","row.trAll":"Trending","row.netflix":"Netflix Originals","row.apple":"Apple TV+","row.popMov":"Popular Movies","row.popTv":"Popular Shows","row.arTr":"Arabic & Turkish","row.action":"Action Movies","row.scifi":"Sci-Fi","row.drama":"TV Dramas","row.anime":"Anime","row.actionAnime":"Action Anime",
+ "row.topMov":"Top Rated Movies","row.inTheaters":"In Theaters","row.coming":"Coming Soon","row.comedy":"Comedy Movies","row.horror":"Horror","row.romance":"Romance","row.thriller":"Thriller","row.docu":"Documentaries","row.family":"Family Movies","row.topTv":"Top Rated Series","row.airing":"Airing Today","row.onAir":"On The Air","row.turkish":"Turkish Series","row.arabic":"Arabic Series","row.korean":"K-Drama","row.crime":"Crime Series","row.reality":"Reality TV","row.topAnime":"Top Rated Anime","row.animeMov":"Anime Movies"
 },
 ar:{
  "nav.home":"الرئيسية","nav.movies":"أفلام","nav.tv":"مسلسلات","nav.moments":"لحظات+","nav.list":"قائمتي","nav.search":"بحث",
@@ -843,12 +944,12 @@ ar:{
  "settings.title":"الإعدادات","settings.lang":"اللغة","settings.langDesc":"اختر لغة التطبيق. يمكنك تغييرها في أي وقت.",
  "settings.sources":"مصادر التشغيل","settings.sourcesDesc":"كل شيء يُبث مباشرة من Screenify+ — بدون مشغّلات طرف ثالث أو إعادة توجيه. تُجلب الترجمة من OpenSubtitles.",
  "settings.global":"Screenify+ العالمي","settings.arTurkish":"Screenify+ للعربية والتركية","settings.checking":"جارٍ الفحص…","settings.connected":"متصل","settings.unreachable":"غير متاح","settings.check":"فحص",
- "settings.prefQuality":"الجودة المفضلة","settings.qAuto":"تلقائي — الأعلى أولاً","settings.prefSubs":"الترجمة المفضلة","settings.off":"إيقاف",
+ "settings.prefQuality":"الجودة المفضلة","settings.qAuto":"تلقائي — الأعلى أولاً","settings.prefSubs":"الترجمة المفضلة","settings.off":"إيقاف","settings.appearance":"المظهر","settings.appearanceDesc":"التبديل بين الوضع الداكن والفاتح.","settings.theme":"الموضوع","settings.themeDark":"داكن","settings.themeLight":"فاتح",
  "settings.homepage":"تخطيط الصفحة الرئيسية","settings.homepageDesc":"أعد ترتيب الفئات على صفحتك الرئيسية أو أخفِها.","settings.saveLayout":"حفظ التخطيط وتحديث","settings.data":"إدارة البيانات","settings.clearCont":"مسح متابعة المشاهدة","settings.row":"صف",
  "sublang.en":"الإنجليزية","sublang.ara":"العربية","sublang.tur":"التركية","sublang.fre":"الفرنسية",
  "info.trailer":"الإعلان","info.list":"القائمة","info.share":"مشاركة","info.inList":"في القائمة","info.collection":"المجموعة","info.cast":"طاقم التمثيل","info.episodes":"الحلقات","info.moreLike":"مشابه لهذا","info.comingSoon":"قريباً",
  "type.movie":"فيلم","type.tv":"مسلسل","cast.knownFor":"معروف بـ","cast.actor":"ممثل",
- "search.ph":"بحث...","search.noResults":"لا توجد نتائج.",
+ "search.ph":"بحث...","search.noResults":"لا توجد نتائج.","search.history":"أحدث عمليات البحث","search.clear":"مسح",
  "moments.series":"لحظة مسلسل","moments.movie":"لحظة فيلم","moments.viewInfo":"عرض المعلومات",
  "trend.today":"اليوم","trend.week":"هذا الأسبوع",
  "clear.title":"مسح السجل؟","clear.msg":"سيتم حذف جميع العناوين من متابعة المشاهدة. لا يمكن التراجع عن هذا الإجراء.","clear.yes":"نعم، امسح الكل","cancel":"إلغاء",
@@ -858,13 +959,14 @@ ar:{
  "player.play":"تشغيل","player.pause":"إيقاف مؤقت","player.muted":"تم كتم الصوت","player.unmuted":"تم تشغيل الصوت","player.volume":"الصوت {{p}}%","player.speed":"السرعة {{s}}x","player.jump":"انتقال إلى · {{time}}",
  "player.qualityAuto":"الجودة · تلقائي","player.qualityH":"الجودة","player.quality":"الجودة · {{q}}","player.switching":"جارٍ التبديل إلى {{q}}…","player.streamSource":"مصدر البث","player.autoQuality":"جودة تلقائية","player.auto":"تلقائي","player.adaptive":"تكيّفي","player.fixed":"ثابتة من المصدر",
  "player.audioTrack":"مسار الصوت…","player.subtitles":"الترجمة…","player.episodes":"الحلقات…","player.playbackSpeed":"سرعة التشغيل","player.normal":"عادي","player.audioTrackH":"مسار الصوت","player.singleAudio":"هذا البث يحتوي على مسار صوت واحد فقط.","player.audioOsd":"الصوت · {{name}}","player.audioN":"صوت {{n}}",
- "player.subsHeader":"الترجمة · OpenSubtitles","player.subsOff":"إيقاف","player.searchingSubs":"جارٍ البحث في OpenSubtitles…","player.noSubs":"لا توجد ترجمة متاحة لهذا العنوان.","player.subsOffOsd":"إيقاف الترجمة","player.subsOsd":"الترجمة · {{name}}",
+ "player.subsHeader":"الترجمة · OpenSubtitles","player.subsOff":"إيقاف","player.searchingSubs":"جارٍ البحث في OpenSubtitles…","player.noSubs":"لا توجد ترجمة متاحة لهذا العنوان.","player.subsOffOsd":"إيقاف الترجمة","player.subsOsd":"الترجمة · {{name}}","player.subN":"OpenSubtitles {{n}}",
  "player.noEpData":"لا توجد بيانات حلقات لهذا المسلسل.","player.season":"الموسم {{n}}","player.epsFail":"تعذر تحميل الحلقات. تحقق من اتصالك.","player.epsFail2":"تعذر تحميل الحلقات.","player.noEps":"لا توجد حلقات.","player.loadingSE":"جارٍ تحميل الموسم {{s}} · الحلقة {{e}}…","player.episode":"الحلقة {{n}}",
  "player.noSoundTrack":"لا يوجد صوت — جارٍ تجربة مسار صوت آخر…","player.noAudio":"لا يوجد صوت في هذا البث","player.noSoundSwitch":"لا يوجد صوت — جارٍ تبديل البث…","player.audioFixed":"تم إصلاح الصوت · {{q}}","player.reconnecting":"جارٍ إعادة الاتصال · {{q}}…","player.reconnected":"تمت إعادة الاتصال · {{q}}","player.secondPass":"(المحاولة الثانية)",
  "player.fetching":"جارٍ جلب البثوث…","player.cantReach":"تعذر الوصول إلى Screenify+","player.cantReachMsg":"لم تستجب مصادر البث. تحقق من اتصالك — إعادة المحاولة تحل المشكلة عادةً.","player.noStream":"لا يوجد بث متوافق","player.noStreamMsg":"لم يُعثر على بث قابل للتشغيل لهذا العنوان حالياً. حاول مرة أخرى بعد قليل.","player.starting":"جارٍ بدء بث {{q}}…","player.tryingNext":"{{q}} غير متاح — جارٍ تجربة التالي…","player.resumedOsd":"استئناف · {{time}}","player.noPlay":"لم يُشغَّل أي بث هذه المرة","player.noPlayMsg":"تم تجربة {{n}} من مصادر البث — لم يعمل أي منها حالياً. إعادة المحاولة تفيد عادةً.","player.autoRetry":"إعادة المحاولة تلقائياً بعد {{n}} ثانية…","player.interrupted":"انقطع البث","player.interruptedMsg":"انقطع الاتصال ولم تتعافَ المصادر تلقائياً.",
  "player.nowPlaying":"قيد التشغيل الآن",
  "cat.all":"الكل","cat.trending":"الرائج","cat.movies":"أفلام","cat.series":"مسلسلات","cat.anime":"أنمي",
- "row.cont":"متابعة المشاهدة","row.moments":"لحظات+ الرائجة","row.trAll":"الرائج الآن","row.netflix":"أصليات Netflix","row.apple":"Apple TV+","row.popMov":"أفلام شائعة","row.popTv":"مسلسلات شائعة","row.arTr":"عربي وتركي","row.action":"أفلام أكشن","row.scifi":"خيال علمي","row.drama":"مسلسلات دراما","row.anime":"أنمي","row.actionAnime":"أنمي أكشن"
+ "row.cont":"متابعة المشاهدة","row.moments":"لحظات+ الرائجة","row.trAll":"الرائج الآن","row.netflix":"أصليات Netflix","row.apple":"Apple TV+","row.popMov":"أفلام شائعة","row.popTv":"مسلسلات شائعة","row.arTr":"عربي وتركي","row.action":"أفلام أكشن","row.scifi":"خيال علمي","row.drama":"مسلسلات دراما","row.anime":"أنمي","row.actionAnime":"أنمي أكشن",
+ "row.topMov":"أفلام الأعلى تقييماً","row.inTheaters":"في السينما","row.coming":"قريباً","row.comedy":"أفلام كوميدية","row.horror":"رعب","row.romance":"رومانسي","row.thriller":"إثارة","row.docu":"أفلام وثائقية","row.family":"أفلام عائلية","row.topTv":"مسلسلات الأعلى تقييماً","row.airing":"يُعرض اليوم","row.onAir":"على الهواء","row.turkish":"مسلسلات تركية","row.arabic":"مسلسلات عربية","row.korean":"دراما كورية","row.crime":"مسلسلات جريمة","row.reality":"برامج واقعية","row.topAnime":"أفضل الأنمي","row.animeMov":"أفلام أنمي"
 },
 fr:{
  "nav.home":"Accueil","nav.movies":"Films","nav.tv":"Séries","nav.moments":"Moments+","nav.list":"Ma liste","nav.search":"Rechercher",
@@ -876,12 +978,12 @@ fr:{
  "settings.title":"Paramètres","settings.lang":"Langue","settings.langDesc":"Choisissez la langue de l'application. Vous pouvez la changer à tout moment.",
  "settings.sources":"Sources de lecture","settings.sourcesDesc":"Tout est diffusé directement depuis Screenify+ — aucun lecteur tiers, aucune redirection. Les sous-titres proviennent d'OpenSubtitles.",
  "settings.global":"Screenify+ Global","settings.arTurkish":"Screenify+ Arabe & Turc","settings.checking":"vérification…","settings.connected":"connecté","settings.unreachable":"injoignable","settings.check":"Vérifier",
- "settings.prefQuality":"Qualité préférée","settings.qAuto":"Auto — la plus haute d'abord","settings.prefSubs":"Sous-titres préférés","settings.off":"Désactivés",
+ "settings.prefQuality":"Qualité préférée","settings.qAuto":"Auto — la plus haute d'abord","settings.prefSubs":"Sous-titres préférés","settings.off":"Désactivés","settings.appearance":"Apparence","settings.appearanceDesc":"Basculez entre le mode sombre et clair.","settings.theme":"Thème","settings.themeDark":"Sombre","settings.themeLight":"Clair",
  "settings.homepage":"Disposition de l'accueil","settings.homepageDesc":"Réorganisez ou masquez les catégories de votre écran d'accueil.","settings.saveLayout":"Enregistrer et actualiser","settings.data":"Gestion des données","settings.clearCont":"Effacer « Continuer à regarder »","settings.row":"Rangée",
  "sublang.en":"Anglais","sublang.ara":"Arabe","sublang.tur":"Turc","sublang.fre":"Français",
  "info.trailer":"Bande-annonce","info.list":"Liste","info.share":"Partager","info.inList":"Dans ma liste","info.collection":"Collection","info.cast":"Distribution","info.episodes":"Épisodes","info.moreLike":"Dans le même esprit","info.comingSoon":"Prochainement",
  "type.movie":"Film","type.tv":"Série","cast.knownFor":"Connu pour","cast.actor":"Acteur",
- "search.ph":"Rechercher...","search.noResults":"Aucun résultat.",
+ "search.ph":"Rechercher...","search.noResults":"Aucun résultat.","search.history":"Recherches récentes","search.clear":"Effacer",
  "moments.series":"Moment série","moments.movie":"Moment film","moments.viewInfo":"Voir la fiche",
  "trend.today":"Aujourd'hui","trend.week":"Cette semaine",
  "clear.title":"Effacer l'historique ?","clear.msg":"Tous les titres de « Continuer à regarder » seront supprimés. Action irréversible.","clear.yes":"Oui, tout effacer","cancel":"Annuler",
@@ -891,13 +993,14 @@ fr:{
  "player.play":"Lecture","player.pause":"Pause","player.muted":"Son coupé","player.unmuted":"Son activé","player.volume":"Volume {{p}} %","player.speed":"Vitesse {{s}}x","player.jump":"Saut · {{time}}",
  "player.qualityAuto":"Qualité · Auto","player.qualityH":"Qualité","player.quality":"Qualité · {{q}}","player.switching":"Passage à {{q}}…","player.streamSource":"Source du flux","player.autoQuality":"Qualité auto","player.auto":"Auto","player.adaptive":"adaptatif","player.fixed":"imposée par la source",
  "player.audioTrack":"Piste audio…","player.subtitles":"Sous-titres…","player.episodes":"Épisodes…","player.playbackSpeed":"Vitesse de lecture","player.normal":"Normale","player.audioTrackH":"Piste audio","player.singleAudio":"Ce flux ne contient qu'une seule piste audio.","player.audioOsd":"Audio · {{name}}","player.audioN":"Piste {{n}}",
- "player.subsHeader":"Sous-titres · OpenSubtitles","player.subsOff":"Désactivés","player.searchingSubs":"Recherche sur OpenSubtitles…","player.noSubs":"Aucun sous-titre trouvé pour ce titre.","player.subsOffOsd":"Sous-titres désactivés","player.subsOsd":"Sous-titres · {{name}}",
+ "player.subsHeader":"Sous-titres · OpenSubtitles","player.subsOff":"Désactivés","player.searchingSubs":"Recherche sur OpenSubtitles…","player.noSubs":"Aucun sous-titre trouvé pour ce titre.","player.subsOffOsd":"Sous-titres désactivés","player.subsOsd":"Sous-titres · {{name}}","player.subN":"OpenSubtitles {{n}}",
  "player.noEpData":"Aucune donnée d'épisodes pour cette série.","player.season":"Saison {{n}}","player.epsFail":"Impossible de charger les épisodes. Vérifiez votre connexion.","player.epsFail2":"Impossible de charger les épisodes.","player.noEps":"Aucun épisode.","player.loadingSE":"Chargement S{{s}} · E{{e}}…","player.episode":"Épisode {{n}}",
  "player.noSoundTrack":"Pas de son — essai d'une autre piste audio…","player.noAudio":"Pas d'audio dans ce flux","player.noSoundSwitch":"Pas de son — changement de flux…","player.audioFixed":"Audio corrigé · {{q}}","player.reconnecting":"Reconnexion · {{q}}…","player.reconnected":"Reconnecté · {{q}}","player.secondPass":"(2e passe)",
  "player.fetching":"Récupération des flux…","player.cantReach":"Impossible de joindre Screenify+","player.cantReachMsg":"Les sources n'ont pas répondu. Vérifiez votre connexion — réessayer résout généralement le problème.","player.noStream":"Aucun flux compatible","player.noStreamMsg":"Aucun flux lisible n'a été trouvé pour ce titre pour le moment. Réessayez dans une minute.","player.starting":"Démarrage du flux {{q}}…","player.tryingNext":"{{q}} indisponible — essai du suivant…","player.resumedOsd":"Reprise · {{time}}","player.noPlay":"Aucun flux n'a pu être lu","player.noPlayMsg":"{{n}} source(s) essayée(s) — aucune n'a fonctionné pour le moment. Réessayer aide généralement.","player.autoRetry":"Nouvel essai dans {{n}} s…","player.interrupted":"Flux interrompu","player.interruptedMsg":"La connexion a été perdue et les sources ne se sont pas rétablies automatiquement.",
  "player.nowPlaying":"Lecture en cours",
  "cat.all":"Tout","cat.trending":"Tendances","cat.movies":"Films","cat.series":"Séries","cat.anime":"Animés",
- "row.cont":"Continuer à regarder","row.moments":"Moments+ tendance","row.trAll":"Tendances","row.netflix":"Originaux Netflix","row.apple":"Apple TV+","row.popMov":"Films populaires","row.popTv":"Séries populaires","row.arTr":"Arabe & Turc","row.action":"Films d'action","row.scifi":"Science-fiction","row.drama":"Dramas TV","row.anime":"Animés","row.actionAnime":"Animés d'action"
+ "row.cont":"Continuer à regarder","row.moments":"Moments+ tendance","row.trAll":"Tendances","row.netflix":"Originaux Netflix","row.apple":"Apple TV+","row.popMov":"Films populaires","row.popTv":"Séries populaires","row.arTr":"Arabe & Turc","row.action":"Films d'action","row.scifi":"Science-fiction","row.drama":"Dramas TV","row.anime":"Animés","row.actionAnime":"Animés d'action",
+ "row.topMov":"Films les mieux notés","row.inTheaters":"Au cinéma","row.coming":"Prochainement","row.comedy":"Comédies","row.horror":"Horreur","row.romance":"Romance","row.thriller":"Thrillers","row.docu":"Documentaires","row.family":"Films famille","row.topTv":"Séries les mieux notées","row.airing":"Diffusées aujourd'hui","row.onAir":"À l'antenne","row.turkish":"Séries turques","row.arabic":"Séries arabes","row.korean":"K-Drama","row.crime":"Séries policières","row.reality":"Télé-réalité","row.topAnime":"Animés les mieux notés","row.animeMov":"Films d'animé"
 },
 tr:{
  "nav.home":"Ana Sayfa","nav.movies":"Filmler","nav.tv":"Diziler","nav.moments":"Moments+","nav.list":"Listem","nav.search":"Ara",
@@ -909,12 +1012,12 @@ tr:{
  "settings.title":"Ayarlar","settings.lang":"Dil","settings.langDesc":"Uygulama dilini seçin. Dilediğiniz zaman değiştirebilirsiniz.",
  "settings.sources":"Oynatma Kaynakları","settings.sourcesDesc":"Her şey doğrudan Screenify+ üzerinden yayınlanır — üçüncü taraf gömülü oynatıcı yok, yönlendirme yok. Altyazılar OpenSubtitles'ten alınır.",
  "settings.global":"Screenify+ Global","settings.arTurkish":"Screenify+ Arapça & Türkçe","settings.checking":"kontrol ediliyor…","settings.connected":"bağlı","settings.unreachable":"erişilemiyor","settings.check":"Kontrol et",
- "settings.prefQuality":"Tercih edilen kalite","settings.qAuto":"Otomatik — önce en yüksek","settings.prefSubs":"Tercih edilen altyazılar","settings.off":"Kapalı",
+ "settings.prefQuality":"Tercih edilen kalite","settings.qAuto":"Otomatik — önce en yüksek","settings.prefSubs":"Tercih edilen altyazılar","settings.off":"Kapalı","settings.appearance":"Görünüm","settings.appearanceDesc":"Karanlık ve aydınlık mod arasında geçiş yapın.","settings.theme":"Tema","settings.themeDark":"Karanlık","settings.themeLight":"Aydınlık",
  "settings.homepage":"Ana Sayfa Düzeni","settings.homepageDesc":"Ana ekranınızdaki kategorileri yeniden sıralayın veya gizleyin.","settings.saveLayout":"Düzeni kaydet ve yenile","settings.data":"Veri Yönetimi","settings.clearCont":"İzlemeye Devam Et'i temizle","settings.row":"Sıra",
  "sublang.en":"İngilizce","sublang.ara":"Arapça","sublang.tur":"Türkçe","sublang.fre":"Fransızca",
  "info.trailer":"Fragman","info.list":"Liste","info.share":"Paylaş","info.inList":"Listemde","info.collection":"Koleksiyon","info.cast":"Oyuncular","info.episodes":"Bölümler","info.moreLike":"Buna benzer","info.comingSoon":"Yakında",
  "type.movie":"Film","type.tv":"Dizi","cast.knownFor":"Tanınan yapımlar","cast.actor":"Oyuncu",
- "search.ph":"Ara...","search.noResults":"Sonuç bulunamadı.",
+ "search.ph":"Ara...","search.noResults":"Sonuç bulunamadı.","search.history":"Son aramalar","search.clear":"Temizle",
  "moments.series":"Dizi anı","moments.movie":"Film anı","moments.viewInfo":"Bilgileri gör",
  "trend.today":"Bugün","trend.week":"Bu hafta",
  "clear.title":"Geçmiş temizlensin mi?","clear.msg":"İzlemeye Devam Et listesindeki tüm içerikler kaldırılır. Bu işlem geri alınamaz.","clear.yes":"Evet, tümünü temizle","cancel":"İptal",
@@ -924,13 +1027,14 @@ tr:{
  "player.play":"Oynat","player.pause":"Duraklat","player.muted":"Ses kapatıldı","player.unmuted":"Ses açıldı","player.volume":"Ses {{p}}%","player.speed":"Hız {{s}}x","player.jump":"Atla · {{time}}",
  "player.qualityAuto":"Kalite · Otomatik","player.qualityH":"Kalite","player.quality":"Kalite · {{q}}","player.switching":"{{q}} kalitesine geçiliyor…","player.streamSource":"Yayın kaynağı","player.autoQuality":"Otomatik kalite","player.auto":"Otomatik","player.adaptive":"uyarlanabilir","player.fixed":"kaynak sabitler",
  "player.audioTrack":"Ses parçası…","player.subtitles":"Altyazılar…","player.episodes":"Bölümler…","player.playbackSpeed":"Oynatma hızı","player.normal":"Normal","player.audioTrackH":"Ses parçası","player.singleAudio":"Bu yayında tek bir ses parçası var.","player.audioOsd":"Ses · {{name}}","player.audioN":"Ses {{n}}",
- "player.subsHeader":"Altyazılar · OpenSubtitles","player.subsOff":"Kapalı","player.searchingSubs":"OpenSubtitles'te aranıyor…","player.noSubs":"Bu içerik için altyazı bulunamadı.","player.subsOffOsd":"Altyazılar kapatıldı","player.subsOsd":"Altyazılar · {{name}}",
+ "player.subsHeader":"Altyazılar · OpenSubtitles","player.subsOff":"Kapalı","player.searchingSubs":"OpenSubtitles'te aranıyor…","player.noSubs":"Bu içerik için altyazı bulunamadı.","player.subsOffOsd":"Altyazılar kapatıldı","player.subsOsd":"Altyazılar · {{name}}","player.subN":"OpenSubtitles {{n}}",
  "player.noEpData":"Bu dizi için bölüm verisi yok.","player.season":"Sezon {{n}}","player.epsFail":"Bölümler yüklenemedi. Bağlantınızı kontrol edin.","player.epsFail2":"Bölümler yüklenemedi.","player.noEps":"Bölüm yok.","player.loadingSE":"S{{s}} · B{{e}} yükleniyor…","player.episode":"Bölüm {{n}}",
  "player.noSoundTrack":"Ses yok — başka bir ses parçası deneniyor…","player.noAudio":"Bu yayında ses yok","player.noSoundSwitch":"Ses yok — yayın değiştiriliyor…","player.audioFixed":"Ses düzeltildi · {{q}}","player.reconnecting":"Yeniden bağlanıyor · {{q}}…","player.reconnected":"Yeniden bağlandı · {{q}}","player.secondPass":"(2. deneme)",
  "player.fetching":"Yayınlar alınıyor…","player.cantReach":"Screenify+'a ulaşılamadı","player.cantReachMsg":"Yayın kaynakları yanıt vermedi. Bağlantınızı kontrol edin — genellikle yeniden denemek çözer.","player.noStream":"Uygun yayın bulunamadı","player.noStreamMsg":"Bu içerik için şu anda oynatılabilir bir yayın bulunamadı. Bir dakika sonra tekrar deneyin.","player.starting":"{{q}} yayını başlatılıyor…","player.tryingNext":"{{q}} kullanılamıyor — sonraki deneniyor…","player.resumedOsd":"Devam · {{time}}","player.noPlay":"Bu kez hiçbir yayın oynatılamadı","player.noPlayMsg":"{{n}} yayın kaynağı denendi — şu an hiçbiri oynatılamadı. Yeniden denemek genellikle işe yarar.","player.autoRetry":"{{n}} sn içinde otomatik yeniden deneme…","player.interrupted":"Yayın kesildi","player.interruptedMsg":"Bağlantı koptu ve kaynaklar kendiliğinden kurtulamadı.",
  "player.nowPlaying":"Şimdi oynatılıyor",
  "cat.all":"Tümü","cat.trending":"Trendler","cat.movies":"Filmler","cat.series":"Diziler","cat.anime":"Anime",
- "row.cont":"İzlemeye Devam Et","row.moments":"Trend Moments+","row.trAll":"Trendler","row.netflix":"Netflix Orijinalleri","row.apple":"Apple TV+","row.popMov":"Popüler Filmler","row.popTv":"Popüler Diziler","row.arTr":"Arapça & Türkçe","row.action":"Aksiyon Filmleri","row.scifi":"Bilim Kurgu","row.drama":"TV Dramaları","row.anime":"Anime","row.actionAnime":"Aksiyon Anime"
+ "row.cont":"İzlemeye Devam Et","row.moments":"Trend Moments+","row.trAll":"Trendler","row.netflix":"Netflix Orijinalleri","row.apple":"Apple TV+","row.popMov":"Popüler Filmler","row.popTv":"Popüler Diziler","row.arTr":"Arapça & Türkçe","row.action":"Aksiyon Filmleri","row.scifi":"Bilim Kurgu","row.drama":"TV Dramaları","row.anime":"Anime","row.actionAnime":"Aksiyon Anime",
+ "row.topMov":"En Yüksek Puanlı Filmler","row.inTheaters":"Sinemalarda","row.coming":"Yakında","row.comedy":"Komedi Filmleri","row.horror":"Korku","row.romance":"Romantik","row.thriller":"Gerilim","row.docu":"Belgeseller","row.family":"Aile Filmleri","row.topTv":"En Yüksek Puanlı Diziler","row.airing":"Bugün Yayında","row.onAir":"Yayında","row.turkish":"Türk Dizileri","row.arabic":"Arap Dizileri","row.korean":"K-Drama","row.crime":"Suç Dizileri","row.reality":"Reality Şovlar","row.topAnime":"En İyi Animeler","row.animeMov":"Anime Filmleri"
 }
 };
 
@@ -1013,7 +1117,7 @@ const PF={open:false,started:false,busy:false,teardown:false,hls:null,v:null,els
   srcCache:{},posKey:'',resumeAt:0,attempts:0,hideTmr:null,watchTmr:null,autoTmr:null,reTmr:null,nextTmr:null,
   saveLast:0,stall:0,seeking:false,ui:false,speed:1,lastTouch:0,tapT:0,tapX:0,tapTimer:null,nextEp:null,
   audioSel:[],audioIdx:0,audioAutoSet:false,audioSwapN:0,audioFallbackN:0,audioTried:{},audioCheckN:0,audioAttachAt:0,audioTmr:null,
-  subLang:'',subGroups:null,subCache:{},subTriedKey:null,showDet:null};
+  subLang:'',subIdx:-1,subGroups:null,subCache:{},subTriedKey:null,showDet:null,badSrc:{},lastBufEnd:0,silentN:0};
 
 const PF_SVG_PLAY='<svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
 const PF_SVG_PAUSE='<svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>';
@@ -1251,29 +1355,30 @@ function pfSrt2Vtt(t){
 function pfSubOff(){
   const v=PF.v; if(v){ try{ for(let i=0;i<v.textTracks.length;i++)v.textTracks[i].mode='disabled'; }catch(e){} }
   const t=document.getElementById('pf-cc-track'); if(t)t.remove();
-  PF.subLang='';
+  PF.subLang=''; PF.subIdx=-1;
   const cb=document.getElementById('pf-ccbtn'); if(cb)cb.style.color='#fff';
 }
-async function pfLoadSubTrack(s){
+async function pfLoadSubTrack(s,idx){
   try{
     const r=await pfFetch(s.url,15000); if(!r.ok)throw 0;
     const txt=pfSrt2Vtt(await r.text());
     if(!txt.replace(/^WEBVTT[\s\S]{0,20}/,'').trim())throw 0;
     pfSubOff();
     const tr=document.createElement('track');
-    tr.id='pf-cc-track'; tr.kind='subtitles'; tr.label=subName(s.lang); tr.srclang=s.lang||'en';
+    tr.id='pf-cc-track'; tr.kind='subtitles'; tr.label=(idx>0?subName(s.lang)+' · '+t('player.subN',{n:idx+1}):subName(s.lang)); tr.srclang=s.lang||'en';
     tr.src=URL.createObjectURL(new Blob([txt],{type:'text/vtt'}));
     PF.v.appendChild(tr);
     setTimeout(()=>{ try{ const tts=PF.v.textTracks; for(let i=tts.length-1;i>=0;i--)tts[i].mode='disabled'; if(tts.length)tts[tts.length-1].mode='showing'; }catch(e){} },80);
-    PF.subLang=s.lang;
+    PF.subLang=s.lang; PF.subIdx=(idx===undefined||idx===null||idx<0)?0:idx;
     const cb=document.getElementById('pf-ccbtn'); if(cb)cb.style.color='var(--accent)';
   }catch(e){ toast(t('toast.subFail')); }
 }
-function pfPickSub(lang){
+function pfPickSub(lang,idx){
   if(lang==='off'){ pfSubOff(); pfPop('pf-subs'); pfOSD(t('player.subsOffOsd')); return; }
   const g=PF.subGroups||{}; const arr=g[lang]; if(!arr||!arr.length)return;
-  pfLoadSubTrack(pfBestSub(arr));
-  pfPop('pf-subs'); pfOSD(t('player.subsOsd',{name:subName(lang)}));
+  const i=(idx===undefined||idx===null||idx<0||idx>=arr.length)?arr.indexOf(pfBestSub(arr)):idx;
+  pfLoadSubTrack(arr[i],i);
+  pfPop('pf-subs'); pfOSD(t('player.subsOsd',{name:(arr.length>1?subName(lang)+' · '+t('player.subN',{n:i+1}):subName(lang))}));
 }
 function pfBuildSubs(){
   const el=document.getElementById('pf-subs');
@@ -1288,7 +1393,11 @@ function pfBuildSubs(){
   const pref=localStorage.getItem('lwa_pf_sublang')||subLangDefault();
   const langs=Object.keys(g).sort((a,b)=>(b===pref)-(a===pref)||(b==='eng')-(a==='eng')||(b==='ara')-(a==='ara')||(b==='tur')-(a==='tur')||subName(a).localeCompare(subName(b)));
   let html=html0;
-  langs.forEach(l=>{ html+=`<div class="pf-pop-i${PF.subLang===l?' on':''}" onclick="pfPickSub('${l}')">${subName(l)}<small>${g[l].length}</small></div>`; });
+  langs.forEach(l=>{ const arr=g[l];
+    /* every subtitle file gets its own entry (OpenSubtitles 1, OpenSubtitles 2, …) so you can switch between them */
+    if(arr.length>1){ arr.forEach((s,i)=>{ const on=(PF.subLang===l&&PF.subIdx===i); html+=`<div class="pf-pop-i${on?' on':''}" onclick="pfPickSub('${l}',${i})">${subName(l)}<small>${t('player.subN',{n:i+1})}</small></div>`; }); }
+    else { const on=(PF.subLang===l&&PF.subIdx===0); html+=`<div class="pf-pop-i${on?' on':''}" onclick="pfPickSub('${l}',0)">${subName(l)}</div>`; }
+  });
   if(!langs.length)html+='<div class="pf-loadrow">'+t('player.noSubs')+'</div>';
   el.innerHTML=html;
 }
@@ -1299,7 +1408,7 @@ async function pfAutoSubs(){
     const g=await pfFetchSubs(); PF.subGroups=g;
     if(PF.subLang)return;
     const pick=g[pref]?pref:(g.eng?'eng':(g.ara?'ara':(g.tur?'tur':Object.keys(g)[0])));
-    if(pick&&g[pick])pfLoadSubTrack(pfBestSub(g[pick]));
+    if(pick&&g[pick]){ const arr=g[pick], best=pfBestSub(arr); pfLoadSubTrack(best,Math.max(0,arr.indexOf(best))); }
   }catch(e){}
 }
 
@@ -1343,7 +1452,7 @@ async function pfSwitchEpisode(sn,ep){
   PF.els.badge.textContent='Screenify+';
   PF.els.qbtn.textContent='HD';
   PF.attempts=0; PF.nextEp=null; PF.stall=0; PF.sources=[]; PF.srcIdx=-1; PF.busy=false;
-  PF.audioTried={}; PF.audioSwapN=0; PF.audioFallbackN=0;
+  PF.audioTried={}; PF.audioSwapN=0; PF.audioFallbackN=0; PF.badSrc={}; PF.silentN=0; PF.lastBufEnd=0; PF.subIdx=-1;
   PF.subLang=''; PF.subGroups=null;
   PF.els.nxt.style.display='none'; PF.els.err.classList.remove('on'); PF.els.nextP.classList.remove('on');
   pfSubOff(); pfKillHls();
@@ -1371,9 +1480,15 @@ function pfCheckSilent(){
     else return; /* no audio metrics in this browser — never guess */
   }catch(e){ return; }
   if(!silent){
+    PF.silentN=0;
     if(PF.audioCheckN<3){ PF.audioCheckN++; pfStartAudioWatch(); }
     return;
   }
+  /* require two consecutive silent readings before acting — no false positives */
+  PF.silentN=(PF.silentN||0)+1;
+  if(PF.silentN<2){ pfStartAudioWatch(); return; }
+  PF.silentN=0;
+  if(PF.audioFallbackN>=2){ pfOSD(t('player.noAudio')); pfShowUI(); return; }
   const h=PF.hls;
   if(h&&h.audioTracks&&h.audioTracks.length>1&&PF.audioSwapN<h.audioTracks.length-1){
     PF.audioSwapN++; h.audioTrack=(h.audioTrack+1)%h.audioTracks.length;
@@ -1383,8 +1498,9 @@ function pfCheckSilent(){
   pfSilentFallback();
 }
 function pfSilentFallback(){
+  if(PF.audioFallbackN>=2){ pfOSD(t('player.noAudio')); pfShowUI(); return; }   /* max 2 auto switches — no endless source hopping */
   const cur=PF.srcIdx, cands=[];
-  for(let i=0;i<PF.sources.length;i++) if(i!==cur&&!PF.audioTried[i])cands.push(i);
+  for(let i=0;i<PF.sources.length;i++) if(i!==cur&&!PF.audioTried[i]&&(PF.badSrc[i]||0)<2)cands.push(i);
   if(!cands.length){ pfOSD(t('player.noAudio')); pfShowUI(); return; }
   cands.sort((a,b)=>(PF.sources[b].audio||0)-(PF.sources[a].audio||0));
   const i=cands[0]; PF.audioTried[i]=1; PF.audioFallbackN++;
@@ -1501,21 +1617,24 @@ function pfFail(title,msg){ pfSpin(false);
 }
 function pfRetry(){ PF.attempts=0; clearInterval(PF.autoTmr); PF.els.err.classList.remove('on'); delete PF.srcCache[PF.posKey]; pfStartPipeline(); }
 
+let pfReattachBusy=false;
 async function pfReattach(){
-  if(!PF.open||PF.busy||!PF.sources.length)return;
-  PF.busy=true; clearInterval(PF.autoTmr);
-  const pos=PF.v.currentTime;
-  const order=[PF.srcIdx];
-  for(let i=0;i<PF.sources.length;i++) if(i!==PF.srcIdx)order.push(i);
-  for(let round=0;round<2;round++){
+  if(!PF.open||PF.busy||pfReattachBusy||!PF.sources.length)return;
+  pfReattachBusy=true; PF.busy=true; clearInterval(PF.autoTmr);
+  const pos=PF.v.currentTime, first=PF.srcIdx;
+  /* pass 1: retry the SAME source — most glitches are a dropped connection, not a dead source.
+     pass 2: try other sources that have not failed repeatedly — stops random source hopping. */
+  const order=[first];
+  for(let i=0;i<PF.sources.length;i++) if(i!==first&&(PF.badSrc[i]||0)<2)order.push(i);
+  try{
     for(const i of order){
-      if(!PF.open){PF.busy=false;return;}
-      pfSpin(true,t('player.reconnecting',{q:PF.sources[i].label})+(round?' '+t('player.secondPass'):''));
+      if(!PF.open){ PF.busy=false; return; }
+      pfSpin(true,t('player.reconnecting',{q:PF.sources[i].label})+(i!==first?' '+t('player.secondPass'):''));
       pfKillHls(); PF.srcIdx=i; pfBadge(PF.sources[i].label);
       try{ await pfAttach(PF.sources[i],pos); PF.busy=false; pfOnUp(); pfOSD(t('player.reconnected',{q:PF.sources[i].label})); return; }
-      catch(err){}
+      catch(err){ PF.badSrc[i]=(PF.badSrc[i]||0)+1; }
     }
-  }
+  } finally { pfReattachBusy=false; }
   PF.busy=false;
   pfFail(t('player.interrupted'),t('player.interruptedMsg'));
 }
@@ -1534,7 +1653,10 @@ function pfOnUp(){
   PF.watchTmr=setInterval(pfWatch,4000);
 }
 function pfWatch(){ const v=PF.v; if(!PF.open||PF.busy||!v)return;
-  if(!v.paused&&v.currentTime>0&&v.readyState<3){ if(++PF.stall>=3){ PF.stall=0; pfReattach(); } }
+  const be=(v.buffered&&v.buffered.length)?v.buffered.end(v.buffered.length-1):0;
+  const grew=be>PF.lastBufEnd+0.25; PF.lastBufEnd=be;
+  /* only treat it as a real stall when playback is stuck AND the buffer is not growing */
+  if(!v.paused&&v.currentTime>0&&v.readyState<3&&!grew){ if(++PF.stall>=4){ PF.stall=0; pfReattach(); } }
   else PF.stall=0; }
 
 /* ── progress persistence ── */
@@ -1586,7 +1708,7 @@ function openPlayer(id,ty,s=1,e=1,ttl,p,bd){
   pfInit();
   const P={id:+id,t:ty,s:+s||1,e:+e||1,tt:ttl||(curInfo&&curInfo.title)||t('player.nowPlaying'),p:p||(curInfo&&curInfo.poster)||'',bd:bd||(curInfo&&curInfo.backdrop)||''};
   PF.curP=P; PF.open=false; PF.started=false; PF.contAdded=false; PF.attempts=0; PF.nextEp=null; PF.stall=0; PF.busy=false; PF.wasResumed=false;
-  PF.audioSel=[]; PF.audioIdx=0; PF.audioSwapN=0; PF.audioFallbackN=0; PF.audioTried={}; PF.audioCheckN=0;
+  PF.audioSel=[]; PF.audioIdx=0; PF.audioSwapN=0; PF.audioFallbackN=0; PF.audioTried={}; PF.audioCheckN=0; PF.badSrc={}; PF.lastBufEnd=0; PF.silentN=0; PF.subIdx=-1;
   PF.subLang=''; PF.subGroups=null; PF.showDet=null;
   PF.posKey=(ty==='tv'?'tv:'+id+':'+P.s+':'+P.e:'movie:'+id);
   const saved=pfPosAll()[PF.posKey];
@@ -1632,7 +1754,14 @@ function closePlayer(){
 const NETFLIX_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="#E50914" style="margin-right:8px;"><path d="M6 2v20h4v-9.5l6 9.5h4V2h-4v9.5L10 2H6z"/></svg>`;
 const APPLE_SVG = `<svg viewBox="0 0 384 512" width="16" height="16" fill="#fff" style="margin-right:8px;"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>`;
 
-function isBanned(tt, ov) { const q = (tt+' '+ov).toLowerCase(); return q.includes('hentai') || q.includes('overflow'); }
+function isBanned(tt, ov) {
+  const title=(tt||'').toLowerCase(), ovq=(ov||'').toLowerCase();
+  if(title.includes('hentai')||ovq.includes('hentai'))return true;
+  /* 'overflow' only as an exact standalone title (blocks the adult anime "Overflow")
+     — real titles like "This Sea Will Overflow" (Taşacak Bu Deniz) must still show */
+  if(/^(the\s+)?overflow(\s*[:\-]?\s*(part|season)?\s*\d+)?$/.test(title.trim()))return true;
+  return false;
+}
 
 let myList=JSON.parse(localStorage.getItem('lwa_l')||'[]'), contW=JSON.parse(localStorage.getItem('lwa_c')||'[]').map(x=>({...x,id:+x.id}));
 let currentHub='home', heroItems=[], heroIdx=0, heroTmr=null, curP=null, curInfo=null, mSeasonCache={}, saTimer=null;
@@ -1651,13 +1780,34 @@ const ALL_ROWS={
   scifi:{id:'scifi',title:'row.scifi',p:'/discover/movie',x:'&with_genres=878&sort_by=popularity.desc',t:'movie'}, 
   drama_tv:{id:'drama_tv',title:'row.drama',p:'/discover/tv',x:'&with_genres=18&sort_by=popularity.desc',t:'tv'}, 
   pop_anime:{id:'pop_anime',title:'row.anime',p:'/discover/tv',x:'&with_genres=16&sort_by=popularity.desc',t:'tv'}, 
-  action_anime:{id:'action_anime',title:'row.actionAnime',p:'/discover/tv',x:'&with_genres=16,10759&sort_by=popularity.desc',t:'tv'}
+  action_anime:{id:'action_anime',title:'row.actionAnime',p:'/discover/tv',x:'&with_genres=16,10759&sort_by=popularity.desc',t:'tv'},
+  top_mov:{id:'top_mov',title:'row.topMov',p:'/movie/top_rated',t:'movie'},
+  now_play:{id:'now_play',title:'row.inTheaters',p:'/movie/now_playing',t:'movie'},
+  coming:{id:'coming',title:'row.coming',p:'/movie/upcoming',t:'movie'},
+  comedy_mov:{id:'comedy_mov',title:'row.comedy',p:'/discover/movie',x:'&with_genres=35&sort_by=popularity.desc',t:'movie'},
+  horror:{id:'horror',title:'row.horror',p:'/discover/movie',x:'&with_genres=27&sort_by=popularity.desc',t:'movie'},
+  romance_mov:{id:'romance_mov',title:'row.romance',p:'/discover/movie',x:'&with_genres=10749&sort_by=popularity.desc',t:'movie'},
+  thriller:{id:'thriller',title:'row.thriller',p:'/discover/movie',x:'&with_genres=53&sort_by=popularity.desc',t:'movie'},
+  documentary:{id:'documentary',title:'row.docu',p:'/discover/movie',x:'&with_genres=99&sort_by=popularity.desc',t:'movie'},
+  family_mov:{id:'family_mov',title:'row.family',p:'/discover/movie',x:'&with_genres=10751&sort_by=popularity.desc',t:'movie'},
+  top_tv:{id:'top_tv',title:'row.topTv',p:'/tv/top_rated',t:'tv'},
+  airing:{id:'airing',title:'row.airing',p:'/tv/airing_today',t:'tv'},
+  on_air:{id:'on_air',title:'row.onAir',p:'/tv/on_the_air',t:'tv'},
+  turkish_tv:{id:'turkish_tv',title:'row.turkish',p:'/discover/tv',x:'&with_original_language=tr&sort_by=popularity.desc&vote_count.gte=10',t:'tv'},
+  arabic_tv:{id:'arabic_tv',title:'row.arabic',p:'/discover/tv',x:'&with_original_language=ar&sort_by=popularity.desc&vote_count.gte=10',t:'tv'},
+  korean_tv:{id:'korean_tv',title:'row.korean',p:'/discover/tv',x:'&with_original_language=ko&sort_by=popularity.desc&vote_count.gte=10',t:'tv'},
+  crime_tv:{id:'crime_tv',title:'row.crime',p:'/discover/tv',x:'&with_genres=80&sort_by=popularity.desc',t:'tv'},
+  reality:{id:'reality',title:'row.reality',p:'/discover/tv',x:'&with_genres=10764&sort_by=popularity.desc',t:'tv'},
+  top_anime:{id:'top_anime',title:'row.topAnime',p:'/discover/tv',x:'&with_genres=16&sort_by=vote_average.desc&vote_count.gte=300',t:'tv'},
+  anime_mov:{id:'anime_mov',title:'row.animeMov',p:'/discover/movie',x:'&with_genres=16&sort_by=popularity.desc',t:'movie'}
 };
 function rowT(r){ return r?t(r.title):''; }
 
-let defaultLayout = [{id:'cont',vis:true}, {id:'moments_row',vis:true}, {id:'tr_all',vis:true}, {id:'netflix',vis:true}, {id:'apple',vis:true}, {id:'pop_mov',vis:true}, {id:'pop_tv',vis:true}, {id:'ar_tr',vis:true}, {id:'pop_anime',vis:true}];
+let defaultLayout = [{id:'cont',vis:true}, {id:'moments_row',vis:true}, {id:'tr_all',vis:true}, {id:'netflix',vis:true}, {id:'apple',vis:true}, {id:'pop_mov',vis:true}, {id:'pop_tv',vis:true}, {id:'ar_tr',vis:true}, {id:'turkish_tv',vis:true}, {id:'arabic_tv',vis:true}, {id:'korean_tv',vis:true}, {id:'top_mov',vis:true}, {id:'now_play',vis:true}, {id:'action',vis:true}, {id:'comedy_mov',vis:true}, {id:'horror',vis:true}, {id:'top_tv',vis:true}, {id:'airing',vis:true}, {id:'drama_tv',vis:true}, {id:'pop_anime',vis:true}, {id:'action_anime',vis:true}, {id:'top_anime',vis:true}];
 let userLayout = JSON.parse(localStorage.getItem('splus_layout')) || defaultLayout;
-if(userLayout.some(r=>r.id==='providers')) { userLayout = defaultLayout; localStorage.setItem('splus_layout',JSON.stringify(userLayout)); }
+if(!Array.isArray(userLayout)||userLayout.some(r=>r.id==='providers')) { userLayout = defaultLayout; localStorage.setItem('splus_layout',JSON.stringify(userLayout)); }
+/* merge in newly shipped rows so existing users get the new sections without losing their order */
+defaultLayout.forEach(r=>{ if(!userLayout.some(x=>x&&x.id===r.id)) userLayout.push({id:r.id,vis:true}); });
 
 /* ── SETTINGS LOGIC ── */
 function openSettingsPage() {
@@ -1665,6 +1815,7 @@ function openSettingsPage() {
   const pq=document.getElementById('pf-prefq'); if(pq)pq.value=localStorage.getItem('lwa_hdhub_q')||'auto';
   const psub=document.getElementById('pf-prefsub'); if(psub)psub.value=localStorage.getItem('lwa_pf_sublang')||subLangDefault();
   const ls=document.getElementById('pf-lang'); if(ls)ls.value=UI_LANG||'en';
+  const th=document.getElementById('pf-theme'); if(th)th.value=(localStorage.getItem('splus_theme')==='light'?'light':'dark');
   srcCheck(); renderSettingsLayout(); window.scrollTo(0,0);
 }
 function renderSettingsLayout() {
@@ -1675,8 +1826,8 @@ function renderSettingsLayout() {
         <span class="sr-label" style="opacity:${r.vis?1:0.5}">${rowT(ALL_ROWS[r.id])||t('settings.row')}</span>
       </div>
       <div style="display:flex;gap:8px;">
-        <button onclick="moveRow(${i},-1)" ${i===0?'disabled':''} style="color:${i===0?'rgba(255,255,255,0.2)':'#fff'}"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"></polyline></svg></button>
-        <button onclick="moveRow(${i},1)" ${i===userLayout.length-1?'disabled':''} style="color:${i===userLayout.length-1?'rgba(255,255,255,0.2)':'#fff'}"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
+        <button class="sr-btn${i===0?' off':''}" onclick="moveRow(${i},-1)" ${i===0?'disabled':''}><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"></polyline></svg></button>
+        <button class="sr-btn${i===userLayout.length-1?' off':''}" onclick="moveRow(${i},1)" ${i===userLayout.length-1?'disabled':''}><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg></button>
       </div>
     </div>
   `).join('');
@@ -1829,9 +1980,9 @@ function filterCat(id){ document.querySelectorAll('.ctab').forEach(t=>t.classLis
 
 const HUBS={
   home:{hero:'/trending/all/week', rows:[]}, /* dynamically loaded from userLayout */
-  movies:{hero:'/trending/movie/week', rows:['cont','pop_mov','action','scifi']},
-  tv:{hero:'/trending/tv/week', rows:['cont','pop_tv','ar_tr','netflix','apple','drama_tv']},
-  anime:{hero:'/discover/tv?with_genres=16&sort_by=popularity.desc', rows:['cont','pop_anime','action_anime']}
+  movies:{hero:'/trending/movie/week', rows:['cont','pop_mov','now_play','top_mov','coming','action','scifi','comedy_mov','horror','romance_mov','thriller','family_mov','documentary']},
+  tv:{hero:'/trending/tv/week', rows:['cont','pop_tv','airing','top_tv','on_air','ar_tr','turkish_tv','arabic_tv','korean_tv','netflix','apple','drama_tv','crime_tv','reality']},
+  anime:{hero:'/discover/tv?with_genres=16&sort_by=popularity.desc', rows:['cont','pop_anime','action_anime','top_anime','anime_mov']}
 };
 
 async function toggleTrending(win) {
@@ -1937,10 +2088,24 @@ function openSearchPage(push=true){
   document.getElementById('search-overlay').classList.add('open'); document.body.style.overflow='hidden';
   const inp=document.getElementById('sa-search-inp');
   if(!inp.value.trim()){ document.getElementById('sa-grid').innerHTML=''; if(push) setTimeout(()=>inp.focus(),120); }
+  renderHistory();
 }
 function closeSearchPage(){ document.getElementById('search-overlay').classList.remove('open'); document.body.style.overflow=''; }
 function closeSearchBtn(){ if(window.location.hash==='#search' && history.length>1) history.back(); else { closeSearchPage(); if(window.location.hash==='#search') history.replaceState(null,null,window.location.pathname+window.location.search); } }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&window.location.hash==='#search'&&document.getElementById('search-overlay').classList.contains('open')) closeSearchBtn(); });
+/* ── search history ── */
+const SH_KEY='splus_shist';
+function shGet(){ try{return JSON.parse(localStorage.getItem(SH_KEY)||'[]');}catch(e){return[];} }
+function shSave(q){ q=(q||'').trim(); if(!q)return; let h=shGet().filter(x=>x.q!==q); h.unshift({q,ts:Date.now()}); h=h.slice(0,8); try{localStorage.setItem(SH_KEY,JSON.stringify(h));}catch(e){} }
+function shClear(){ try{localStorage.setItem(SH_KEY,'[]');}catch(e){} renderHistory(); }
+function shGo(q){ const inp=document.getElementById('sa-search-inp'); if(!inp)return; inp.value=q; inp.dispatchEvent(new Event('input')); }
+function renderHistory(){
+  const el=document.getElementById('sa-history'); if(!el)return;
+  const inp=document.getElementById('sa-search-inp'); const h=shGet();
+  if((inp&&inp.value.trim())||!h.length){ el.classList.remove('show'); el.innerHTML=''; return; }
+  el.innerHTML=`<div class="sh-head"><span class="sh-title">${t('search.history')}</span><button class="sh-clear" onclick="shClear()">${t('search.clear')}</button></div><div class="sh-chips">${h.map(x=>`<button class="sh-chip" onclick="shGo('${escJ(x.q)}')"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>${esc(x.q)}</span></button>`).join('')}</div>`;
+  el.classList.add('show');
+}
 let saSeq=0;
 async function doSearch(q){
   const seq=++saSeq, grid=document.getElementById('sa-grid');
@@ -1957,10 +2122,11 @@ async function doSearch(q){
       if(isBanned(x.title||x.name,x.overview))return;
       const k=(x.media_type||'movie')+'-'+x.id; if(seen.has(k))return; seen.add(k); merged.push(x);
     }));
+    if(merged.length)shSave(q);
     grid.innerHTML=merged.length?merged.map((it,idx)=>cHTML(it,it.media_type||'movie',idx,null)).join(''):'<p class="sa-empty">'+t('search.noResults')+'</p>';
   }catch{ if(seq===saSeq) grid.innerHTML='<p class="sa-empty">'+t('search.noResults')+'</p>'; }
 }
-document.getElementById('sa-search-inp').addEventListener('input',function(){ const q=this.value.trim(); clearTimeout(saTimer); if(!q){saSeq++;document.getElementById('sa-grid').innerHTML='';return;} if(q.toLowerCase().includes('hentai') || q.toLowerCase().includes('overflow')) { saSeq++; document.getElementById('sa-grid').innerHTML='<p class="sa-empty">'+t('search.noResults')+'</p>'; return; } saTimer=setTimeout(()=>doSearch(q),450); });
+document.getElementById('sa-search-inp').addEventListener('input',function(){ const q=this.value.trim(); clearTimeout(saTimer); if(!q){saSeq++;document.getElementById('sa-grid').innerHTML='';renderHistory();return;} if(q.toLowerCase().includes('hentai') || q.toLowerCase().includes('overflow')) { saSeq++; document.getElementById('sa-grid').innerHTML='<p class="sa-empty">'+t('search.noResults')+'</p>'; return; } saTimer=setTimeout(()=>doSearch(q),450); });
 
 async function openInfoPage(id,type,s=false){
   if(!s) history.pushState(null,null,`#info-${type}-${id}`); const pg=document.getElementById('info-page'); pg.scrollTop=0; pg.classList.add('on'); document.body.style.overflow='hidden';
