@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.wrangler/
+.zcode-site/
+.zcode-site.json
+.DS_Store
+*.log
