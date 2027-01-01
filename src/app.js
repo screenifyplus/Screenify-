@@ -1327,17 +1327,21 @@ function saveLayout(){ localStorage.setItem('splus_layout',JSON.stringify(userLa
    target=_blank inside the ad are hard-blocked by the browser itself: a new tab can never
    appear, not even on a real click inside the ad. Banners are view-only. Because the frame
    is cross-origin after sandboxing, fill detection runs INSIDE the frame and reports back
-   via postMessage, which works from an opaque origin. */
-const AD_KEY='e11347484bd32fa4662bbf26a9704dee';
-const AD_SRC='https://bancadeltempoidea.org/21/'+AD_KEY;
+   via postMessage, which works from an opaque origin.
+   NOTE: this is a fixed 300x250 "iframe format" unit — the invoke script document.writes
+   its own iframe, so it MUST stay synchronous (no async/defer) and atOptions must be
+   defined before it loads. The srcdoc centers that iframe inside the banner card. */
+const AD_KEY='b2acc71d3e91acfc157112dc732a909e';
+const AD_SRC='https://bancadeltempoidea.org/22/'+AD_KEY;
+const AD_W=300, AD_H=250;
 let adOb=null, adSeq=0;
 const adTokens=new Map();   /* token -> iframe element awaiting a fill verdict */
 function adDoc(token){
-  return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;background:transparent;width:100%;overflow:hidden}</style></head><body>'
-   +'<div id="container-'+AD_KEY+'"></div>'
-   +'<scr'+'ipt async fetchpriority="high" data-cfasync="false" src="'+AD_SRC+'"></scr'+'ipt>'
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;background:transparent;width:100%;height:100%;overflow:hidden}body{display:flex;align-items:center;justify-content:center}</style></head><body>'
+   +'<scr'+'ipt>window.atOptions={key:"'+AD_KEY+'",format:"iframe",height:'+AD_H+',width:'+AD_W+',params:{}};</scr'+'ipt>'
+   +'<scr'+'ipt data-cfasync="false" src="'+AD_SRC+'"></scr'+'ipt>'
    +'<scr'+'ipt>(function(){function rep(ok,fin){try{parent.postMessage({spAd:{id:"'+token+'",ok:!!ok,fin:!!fin}},"*")}catch(e){}}'
-   +'function chk(fin){var ok=false;try{var c=document.getElementById("container-'+AD_KEY+'");ok=!!(c&&(c.children.length>0||c.querySelector("iframe,ins,img,a,object,embed,video,canvas,button")))||document.body.children.length>2;}catch(e){ok=true}rep(ok,fin)}'
+   +'function chk(fin){var ok=false;try{ok=!!document.body.querySelector("iframe,img,ins,object,embed,video,canvas,a,button");}catch(e){ok=true}rep(ok,fin)}'
    +'setTimeout(function(){chk(false)},5000);setTimeout(function(){chk(true)},12000);}())</scr'+'ipt>'
    +'</body></html>';
 }
