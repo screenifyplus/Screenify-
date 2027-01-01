@@ -2,11 +2,12 @@
    The upstream source endpoints live HERE, server-side. They are never bundled into the
    client JS, so view-source / bundle scraping only ever sees your own API.
    Override endpoints without a redeploy: dashboard → screenify → Settings →
-   Variables and Secrets → SOURCE_GLOBAL / SOURCE_TARBOOSH. */
+   Variables and Secrets → SOURCE_GLOBAL / SOURCE_TARBOOSH / SOURCE_CINESRC. */
 
 const DEFAULT_SOURCES = {
   global:   'https://hdhub.thevolecitor.qzz.io/eyJ0b3Jib3giOiJ1bnNldCIsInF1YWxpdGllcyI6IjIxNjBwLDEwODBwLDcyMHAiLCJzb3J0IjoiZGVzYyJ9',
-  tarboosh: 'https://tarboosh.wixct.cc'
+  tarboosh: 'https://tarboosh.wixct.cc',
+  cinesrc:  'https://cinesrc.st/embed'
 };
 
 /* ---- best-effort rate limiter (per isolate): 30 requests / minute / IP ---- */
@@ -47,7 +48,8 @@ function handleSources(request, env) {
   const e = (env && typeof env === 'object') ? env : {};
   return new Response(JSON.stringify({
     global:   e.SOURCE_GLOBAL   || DEFAULT_SOURCES.global,
-    tarboosh: e.SOURCE_TARBOOSH || DEFAULT_SOURCES.tarboosh
+    tarboosh: e.SOURCE_TARBOOSH || DEFAULT_SOURCES.tarboosh,
+    cinesrc:  e.SOURCE_CINESRC  || DEFAULT_SOURCES.cinesrc
   }), { headers: JSONH });
 }
 
