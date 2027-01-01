@@ -1,11 +1,12 @@
 import { defineConfig } from 'vite';
 
-/* Dev/preview stand-in for the Cloudflare Pages Function at functions/api/sources.js.
-   Production serves /api/sources from the Functions runtime — the endpoints below are
+/* Dev/preview stand-in for the Cloudflare Worker at worker/index.js.
+   Production serves /api/* from the Worker runtime — the endpoints below are
    NOT part of the client bundle; they only exist on the server side. */
 const ENDPOINTS = {
   global:   'https://hdhub.thevolecitor.qzz.io/eyJ0b3Jib3giOiJ1bnNldCIsInF1YWxpdGllcyI6IjIxNjBwLDEwODBwLDcyMHAiLCJzb3J0IjoiZGVzYyJ9',
-  tarboosh: 'https://tarboosh.wixct.cc'
+  tarboosh: 'https://tarboosh.wixct.cc',
+  cinesrc:  'https://cinesrc.st/embed'
 };
 
 function apiMiddleware(middlewares) {
