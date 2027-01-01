@@ -105,8 +105,8 @@ function initI18n(){
 }
 
 /* ═══════════ SCREENIFY+ SOURCES (direct streams, no embeds) ═══════════ */
-let SRC_G='', TARBOOSH='';   /* upstream endpoints live server-side in /api/sources */
-async function loadEndpoints(){ try{ const r=await fetch('/api/sources',{cache:'no-store'}); const j=await r.json(); if(j&&j.global)SRC_G=j.global; if(j&&j.tarboosh)TARBOOSH=j.tarboosh; }catch(e){} }
+let SRC_G='', TARBOOSH='', SRC_EMBED='';   /* upstream endpoints live server-side in /api/sources */
+async function loadEndpoints(){ try{ const r=await fetch('/api/sources',{cache:'no-store'}); const j=await r.json(); if(j&&j.global)SRC_G=j.global; if(j&&j.tarboosh)TARBOOSH=j.tarboosh; if(j&&j.cinesrc)SRC_EMBED=j.cinesrc; }catch(e){} }
 let srcGInfo=null, srcAInfo=null, srcChecking=false;
 function pfFetch(url,ms,opts){ const c=new AbortController(); const t=setTimeout(()=>c.abort(),ms||15000); return fetch(url,{signal:c.signal,...(opts||{})}).finally(()=>clearTimeout(t)); }
 async function srcProbe(url){
@@ -256,6 +256,41 @@ async function fetchStreams(id,t,s,e){
   return out;
 }
 
+/* ═══════════ CINESRC EMBED (non-Arabic/Turkish titles) ═══════════ */
+/* Third-party player (CineSrc — TMDB-id based) inside a sandboxed iframe. The sandbox
+   deliberately omits allow-popups / allow-top-navigation, so the embed's ad popups and
+   page redirects are blocked — that is the "adblocker on top" layer. */
+function pfEmbedUrl(P){
+  const base=String(SRC_EMBED||'https://cinesrc.st/embed').replace(/\/+$/,'');
+  return P.t==='tv' ? (base+'/tv/'+P.id+'?s='+P.s+'&e='+P.e) : (base+'/movie/'+P.id);
+}
+function pfEmbedTeardown(){
+  const w=document.getElementById('pf-embed'); if(w){ w.hidden=true; w.innerHTML=''; }
+  const st=document.getElementById('pf-stage'); if(st)st.classList.remove('embed');
+  PF.embed=false;
+}
+function pfEmbedStart(P){
+  return new Promise(res=>{
+    pfEmbedTeardown();
+    const w=document.getElementById('pf-embed'); if(!w)return res(false);
+    PF.embed=true;
+    const st=document.getElementById('pf-stage'); if(st)st.classList.add('embed');
+    w.innerHTML='';
+    const ifr=document.createElement('iframe');
+    ifr.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-presentation');
+    ifr.setAttribute('allow','autoplay; fullscreen; encrypted-media; picture-in-picture');
+    ifr.setAttribute('allowfullscreen','');
+    ifr.title=P.tt||'CineSrc';
+    let done=false;
+    const tmo=setTimeout(()=>{ if(done)return; done=true; pfEmbedTeardown(); res(false); },14000);
+    ifr.addEventListener('load',()=>{ if(done)return; done=true; clearTimeout(tmo);
+      pfSpin(false); pfOSD(t('player.embedOsd')); res(true); });
+    ifr.src=pfEmbedUrl(P);
+    w.appendChild(ifr); w.hidden=false;
+    PF.open=true; PF.started=true;
+  });
+}
+
 /* ═══════════ SMOOTH NATIVE PLAYER ENGINE ═══════════ */
 const PF={open:false,started:false,busy:false,teardown:false,hls:null,v:null,els:{},curP:null,sources:[],srcIdx:-1,
   srcCache:{},posKey:'',resumeAt:0,attempts:0,hideTmr:null,watchTmr:null,autoTmr:null,reTmr:null,nextTmr:null,
@@ -383,6 +418,7 @@ function pfInit(){
   document.addEventListener('keydown',e=>{
     if(!document.getElementById('player-modal').classList.contains('on'))return;
     const k=e.key.toLowerCase();
+    if(PF.embed){ if(k==='escape'||k==='backspace')closePlayer(); return; }   /* the embed player handles its own keys */
     if(k===' '||k==='k'){ e.preventDefault(); pfTogglePlay(); }
     else if(k==='arrowright'){ e.preventDefault(); pfDoSeek(10,true); }
     else if(k==='arrowleft'){ e.preventDefault(); pfDoSeek(-10,true); }
@@ -985,6 +1021,18 @@ async function pfStartPipeline(){
   pfPrevStop();
   PF.audioTried={}; PF.audioSwapN=0; PF.audioFallbackN=0;
   pfSpin(true,t('player.fetching'));
+  /* Arabic & Turkish titles (or a preferred Arabic/Turkish audio) keep the direct player
+     with Tarboosh as always; everything else plays through the CineSrc embed in a
+     sandboxed iframe. If the embed cannot load, we fall back to direct streams. */
+  const prefDub=localStorage.getItem('lwa_pf_dublang')||'auto';
+  if(SRC_EMBED&&prefDub!=='ara'&&prefDub!=='tur'){
+    let orig=''; try{ orig=await pfOrigLang(P.id,P.t); }catch(e2){}
+    if(orig!=='ar'&&orig!=='tr'){
+      pfSpin(true,t('player.embedFetching'));
+      if(await pfEmbedStart(P))return;
+      pfSpin(true,t('player.fetching'));
+    }
+  }
   const cached=PF.srcCache[PF.posKey];
   let sources=cached&&Date.now()-cached.ts<240000?cached.list:null;
   if(!sources){
@@ -1109,7 +1157,7 @@ function pfGoNext(){ pfCancelNext(); const P=PF.curP,n=PF.nextEp; if(!P||!n)retu
 function openPlayer(id,ty,s=1,e=1,ttl,p,bd){
   pfInit();
   const P={id:+id,t:ty,s:+s||1,e:+e||1,tt:ttl||(curInfo&&curInfo.title)||t('player.nowPlaying'),p:p||(curInfo&&curInfo.poster)||'',bd:bd||(curInfo&&curInfo.backdrop)||''};
-  PF.curP=P; PF.open=false; PF.started=false; PF.contAdded=false; PF.attempts=0; PF.nextEp=null; PF.stall=0; PF.busy=false; PF.wasResumed=false;
+  PF.curP=P; PF.open=false; PF.started=false; PF.contAdded=false; PF.attempts=0; PF.nextEp=null; PF.stall=0; PF.busy=false; PF.wasResumed=false; PF.embed=false; pfEmbedTeardown();
   PF.tioSrc=null; PF.tioTr=null; PF.tioVs=null;
   PF.audioSel=[]; PF.audioIdx=0; PF.audioSwapN=0; PF.audioFallbackN=0; PF.audioTried={}; PF.audioCheckN=0; PF.badSrc={}; PF.lastBufEnd=0; PF.silentN=0; PF.subIdx=-1; PF.holdRate=false; clearTimeout(PF.holdTmr); PF.holdTmr=null;
   PF.subLang=''; PF.subGroups=null; PF.showDet=null;
@@ -1139,6 +1187,7 @@ function closePlayer(){
   if(!PF.els.stage)return;
   const v=PF.v;
   PF.teardown=true;
+  if(PF.embed)pfEmbedTeardown();
   if(v){ try{ if(!v.paused)v.pause(); }catch(e){}
     if(v.duration&&PF.curP&&v.currentTime>0)pfSaveProgress(v.currentTime,v.duration); }
   clearTimeout(PF.hideTmr); clearTimeout(PF.audioTmr); clearInterval(PF.watchTmr); clearInterval(PF.autoTmr); clearInterval(PF.nextTmr); clearTimeout(PF.reTmr); clearTimeout(PF.holdTmr); PF.holdTmr=null; PF.holdRate=false; if(PF.v){ try{ PF.v.playbackRate=PF.speed||1; }catch(e){} }
