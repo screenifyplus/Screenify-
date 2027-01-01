@@ -754,3 +754,16 @@ html.light #hero-brand { filter: drop-shadow(0 4px 14px rgba(20,22,40,0.28)); }
 html.light #theme-fab { box-shadow: 0 10px 26px rgba(20,22,40,0.15); }
 html.light .rate-pill { background: rgba(255,255,255,0.88); border-color: rgba(0,0,0,0.14); color: #a16207; }
 html.light .row-hdr span::before { box-shadow: 0 0 12px rgba(255,42,64,0.25); }
+
+/* ═══ CineSrc embed mode (non-Arabic/Turkish titles) ═══
+   Third-party player in a sandboxed iframe — the sandbox omits allow-popups /
+   allow-top-navigation, so the embed's ad popups and redirects are blocked. */
+#pf-embed { position: absolute; inset: 0; z-index: 1; background: #000; }
+#pf-embed[hidden] { display: none; }
+#pf-embed iframe { width: 100%; height: 100%; border: 0; display: block; }
+#pf-stage.embed #pf-video, #pf-stage.embed #pf-poster, #pf-stage.embed #pf-ccbox,
+#pf-stage.embed #pf-bigplay, #pf-stage.embed .pf-ripple, #pf-stage.embed #pf-bottom,
+#pf-stage.embed #pf-qbtn, #pf-stage.embed #pf-ccbtn, #pf-stage.embed #pf-nextbtn,
+#pf-stage.embed #pf-skipintro, #pf-stage.embed #pf-error, #pf-stage.embed #pf-brandmark,
+#pf-stage.embed .pf-grad-b { display: none !important; }
+#pf-stage.embed #pf-top { transform: none; opacity: 1; z-index: 12; }
