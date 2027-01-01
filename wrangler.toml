@@ -1,0 +1,18 @@
+# Cloudflare Workers config — static assets + API worker.
+# Deployed by `npx wrangler deploy` (the dashboard deploy command). No dashboard
+# changes needed: build command stays `npm run build`, output stays dist/.
+
+name = "screenify"
+main = "worker/index.js"
+compatibility_date = "2025-12-01"
+
+# wrangler builds dist/ itself before uploading — deploy cannot fail even if
+# the CI build step were skipped
+[build]
+command = "npm run build"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+# unknown paths fall back to the app shell (index.html)
+not_found_handling = "single-page-application"
