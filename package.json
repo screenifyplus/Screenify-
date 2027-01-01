@@ -1,14 +1,16 @@
 {
   "name": "screenify-plus",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "deploy": "npm run build && npx wrangler deploy"
   },
   "devDependencies": {
-    "vite": "^5.4.19"
+    "vite": "^6.3.5",
+    "wrangler": "^4.42.0"
   }
 }
