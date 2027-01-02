@@ -59,17 +59,35 @@ const BANNER_HTML = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name
  + 'setTimeout(function(){chk(false)},5000);setTimeout(function(){chk(true)},12000)}())</scr' + 'ipt>'
  + '</body></html>';
 
+/* Placeholder for every ads.* request that is NOT the banner document loaded by
+   one of our frames (subdomain root, /index.html, direct tab visits, leeching
+   iframes). Deliberately a friendly page instead of a blank error: this host
+   must never render the app shell, and a human opening it must understand why
+   it is empty. no-store so no browser ever keeps a stale copy of it. */
+const PLACEHOLDER_HTML = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Ad container — Screenify+</title>'
+ + '<style>html,body{margin:0;min-height:100%;background:#0e1116;color:#e8eaed;font:15px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}body{display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}b{color:#ff5a63;letter-spacing:.14em}h1{font-size:17px;margin:10px 0 4px}p{color:#9aa0a6;margin:6px 0 0}</style></head><body>'
+ + '<div><b>SCREENIFY+</b><h1>Ad container</h1>'
+ + '<p>This page holds the ad slot for screenify.cv and only shows content inside frames embedded by the site.</p>'
+ + '<p>If you ever see the main website here, your browser served an old cached copy — hard-refresh with Ctrl+Shift+R.</p></div>'
+ + '</body></html>';
+
 function handleBanner(request) {
-  if (new URL(request.url).pathname !== '/banner.html') return new Response(null, { status: 404 });
-  /* referer guard: only frames embedded by our own site may load this — otherwise
-     third parties could monetize their traffic under this key (ToS risk) */
-  let okRef = false;
-  try { okRef = /(^|\.)screenify\.cv$/.test(new URL(request.headers.get('referer') || '').hostname); } catch (e) {}
-  if (!okRef) return new Response(null, { status: 403 });
-  return new Response(BANNER_HTML, { headers: {
+  /* run_worker_first=true (wrangler.toml) guarantees EVERY ads.* request lands
+     here — no asset (not even index.html) can be served on this host anymore */
+  const PH = {
     'content-type': 'text/html; charset=utf-8',
     'cache-control': 'no-store',
-    'x-robots-tag': 'noindex',
+    'x-robots-tag': 'noindex'
+  };
+  if (new URL(request.url).pathname !== '/banner.html') {
+    return new Response(PLACEHOLDER_HTML, { headers: PH });
+  }
+  /* referer guard: only frames embedded by our own site may load the ad document
+     — otherwise third parties could monetize their traffic under this key */
+  let okRef = false;
+  try { okRef = /(^|\.)screenify\.cv$/.test(new URL(request.headers.get('referer') || '').hostname); } catch (e) {}
+  if (!okRef) return new Response(PLACEHOLDER_HTML, { headers: PH });
+  return new Response(BANNER_HTML, { headers: { ...PH,
     'content-security-policy': "frame-ancestors 'self' https://screenify.cv"
   }});
 }
