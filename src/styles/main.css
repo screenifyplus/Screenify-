@@ -175,8 +175,11 @@ html.light .hist-stat { background: rgba(0,0,0,.04); border-color: rgba(0,0,0,.0
 .ad-mark { position: absolute; top: 8px; inset-inline-start: 12px; z-index: 5; font-family: var(--font-body); font-size: 0.6rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); background: rgba(0,0,0,0.5); padding: 3px 9px; border-radius: 7px; pointer-events: none; line-height: 1.5; }
 html.light .ad-mark { background: rgba(255,255,255,0.85); }
 .ad-frame { width: 300px; min-width: 300px; height: 250px; border: 0; display: block; background: transparent; }
-/* phones: one banner per slot — the hidden frame never loads, no wasted request */
-@media (max-width: 699px) { .ad-frame-b { display: none; } }
+/* per-slot unit count by viewport: 4 on wide screens, 2 on tablets, 1 on phones.
+   hidden frames are display:none — they never intersect, never load, zero waste */
+.ad-frame-b, .ad-frame-c, .ad-frame-d { display: none; }
+@media (min-width: 700px) { .ad-frame-b { display: block; } }
+@media (min-width: 1340px) { .ad-frame-c, .ad-frame-d { display: block; } }
 .ad-in-grid { padding: 0; margin: 0; grid-column: 1 / -1; }
 .ad-in-grid .ad-frame { height: 250px; }
 /* fixed 300x250 creative: height must stay >= 250px on all viewports or the banner gets clipped */
@@ -362,6 +365,10 @@ html.light .cont-clear-all { background:rgba(0,0,0,0.05); border-color:rgba(0,0,
   #n-avatar { width: 30px; height: 30px; font-size: 0.75rem; }
   
   .search-results-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+  /* airier phones: bigger posters, wider gutters (was too condensed) */
+  .row, .ad-banner { padding-left: 5%; padding-right: 5%; }
+  .card { width: clamp(132px, 36vw, 220px); }
   
   #hero { padding: 0 5% 90px; min-height: 80svh; }
   #hero-logo-img { max-height: 80px !important; margin-bottom: 12px; max-width: 80vw; }
