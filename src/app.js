@@ -1321,30 +1321,21 @@ function moveRow(i,dir){ const t=userLayout[i]; userLayout[i]=userLayout[i+dir];
 function saveLayout(){ localStorage.setItem('splus_layout',JSON.stringify(userLayout)); toast(t('toast.saved')); loadHub('home',true); }
 
 /* ── AD BANNERS ──
-   Banner frames are SANDBOXED with the minimum possible privileges: no allow-same-origin
-   (can't reach the page document), no allow-top-navigation (can't hijack the tab) and —
-   since the user demanded banners ONLY — no popup permission either, so window.open and
-   target=_blank inside the ad are hard-blocked by the browser itself: a new tab can never
-   appear, not even on a real click inside the ad. Banners are view-only. Because the frame
-   is cross-origin after sandboxing, fill detection runs INSIDE the frame and reports back
-   via postMessage, which works from an opaque origin.
-   NOTE: this is a fixed 300x250 "iframe format" unit — the invoke script document.writes
-   its own iframe, so it MUST stay synchronous (no async/defer) and atOptions must be
-   defined before it loads. The srcdoc centers that iframe inside the banner card. */
-const AD_KEY='b2acc71d3e91acfc157112dc732a909e';
-const AD_SRC='https://bancadeltempoidea.org/22/'+AD_KEY;
-const AD_W=300, AD_H=250;
+   Banner frames point at https://ads.screenify.cv/banner.html — a tiny document served
+   by our own worker on its own subdomain. That gives the ad a REAL origin: ad-network
+   anti-fraud refuses to fill frames with an opaque origin (about:srcdoc got script but
+   never content), while the iframe sandbox still keeps it powerless:
+   - allow-same-origin lets the frame keep its ads.screenify.cv identity, which remains
+     a DIFFERENT origin from the page — the ad can never touch this document;
+   - NO allow-popups (hard requirement): window.open and target=_blank are blocked by
+     the browser itself — a new tab can never appear, not even on a real click;
+   - no allow-top-navigation: the tab can't be hijacked either.
+   Fill detection runs INSIDE banner.html (server-side document) and reports back via
+   postMessage, same protocol as the previous srcdoc verifier. The ad key now lives
+   only in the worker — it is no longer present in this bundle. */
+const AD_FRAME_URL='https://ads.screenify.cv/banner.html';
 let adOb=null, adSeq=0;
 const adTokens=new Map();   /* token -> iframe element awaiting a fill verdict */
-function adDoc(token){
-  return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;background:transparent;width:100%;height:100%;overflow:hidden}body{display:flex;align-items:center;justify-content:center}</style></head><body>'
-   +'<scr'+'ipt>window.atOptions={key:"'+AD_KEY+'",format:"iframe",height:'+AD_H+',width:'+AD_W+',params:{}};</scr'+'ipt>'
-   +'<scr'+'ipt data-cfasync="false" src="'+AD_SRC+'"></scr'+'ipt>'
-   +'<scr'+'ipt>(function(){function rep(ok,fin){try{parent.postMessage({spAd:{id:"'+token+'",ok:!!ok,fin:!!fin}},"*")}catch(e){}}'
-   +'function chk(fin){var ok=false;try{ok=!!document.body.querySelector("iframe,img,ins,object,embed,video,canvas,a,button");}catch(e){ok=true}rep(ok,fin)}'
-   +'setTimeout(function(){chk(false)},5000);setTimeout(function(){chk(true)},12000);}())</scr'+'ipt>'
-   +'</body></html>';
-}
 function adMsgHook(){
   if(adMsgHook._on)return; adMsgHook._on=true;
   window.addEventListener('message',function(e){
@@ -1356,7 +1347,7 @@ function adMsgHook(){
 }
 function makeAdBanner(cls){
   const el=document.createElement('div'); el.className='ad-banner'+(cls?' '+cls:'');
-  el.innerHTML='<div class="ad-wrap"><span class="ad-mark">'+t('ad.label')+'</span><iframe class="ad-frame" scrolling="no" frameborder="0" sandbox="allow-scripts allow-forms" allow="autoplay; fullscreen; clipboard-write" title="Advertisement"></iframe></div>';
+  el.innerHTML='<div class="ad-wrap"><span class="ad-mark">'+t('ad.label')+'</span><iframe class="ad-frame" scrolling="no" frameborder="0" sandbox="allow-scripts allow-forms allow-same-origin" allow="autoplay; fullscreen; clipboard-write" title="Advertisement"></iframe></div>';
   return el;
 }
 function mountAdBanners(scope){
@@ -1365,7 +1356,7 @@ function mountAdBanners(scope){
     fr.setAttribute('data-adon','1');
     const token='t'+(++adSeq)+'_'+Math.floor(Math.random()*1e6);
     fr.setAttribute('data-adtok',token);
-    if(!adOb) adOb=new IntersectionObserver(es=>es.forEach(en=>{ if(en.isIntersecting){ adOb.unobserve(en.target); en.target.setAttribute('srcdoc',adDoc(en.target.getAttribute('data-adtok'))); } }),{rootMargin:'700px 0px'});
+    if(!adOb) adOb=new IntersectionObserver(es=>es.forEach(en=>{ if(en.isIntersecting){ adOb.unobserve(en.target); en.target.setAttribute('src',AD_FRAME_URL+'?t='+encodeURIComponent(en.target.getAttribute('data-adtok'))); } }),{rootMargin:'700px 0px'});
     adTokens.set(token,fr);
     setTimeout(function(){   /* no verdict at all (script/verifier dead) — retire the empty slot */
       if(adTokens.has(token)){ const f=adTokens.get(token); adTokens.delete(token);
