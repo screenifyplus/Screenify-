@@ -52,8 +52,10 @@ const BANNER_HTML = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name
  + '<scr' + 'ipt>window.atOptions={key:"' + AD_KEY + '",format:"iframe",height:250,width:300,params:{}};</scr' + 'ipt>'
  + '<scr' + 'ipt data-cfasync="false" src="https://bancadeltempoidea.org/22/' + AD_KEY + '"></scr' + 'ipt>'
  + '<scr' + 'ipt>(function(){var T="";try{T=decodeURIComponent((location.search.match(/[?&]t=([^&]*)/)||[])[1]||"")}catch(e){}'
- + 'function rep(ok,fin){try{parent.postMessage({spAd:{id:T,ok:!!ok,fin:!!fin}},"*")}catch(e){}}'
- + 'function chk(fin){var ok=false;try{ok=!!document.body.querySelector("iframe,img,ins,object,embed,video,canvas,a,button")}catch(e){ok=true}rep(ok,fin)}'
+ + 'function rep(ok,fin){try{parent.postMessage({spAd:{id:T,src:"banner",ok:!!ok,fin:!!fin}},"*")}catch(e){}}'
+ /* selector excludes a/button: if the SPA fallback ever rendered in this frame
+    (stale worker), its language-switch buttons must not count as "ad filled" */
+ + 'function chk(fin){var ok=false;try{ok=!!document.body.querySelector("iframe,img,ins,object,embed,video,canvas")}catch(e){ok=true}rep(ok,fin)}'
  + 'setTimeout(function(){chk(false)},5000);setTimeout(function(){chk(true)},12000)}())</scr' + 'ipt>'
  + '</body></html>';
 
