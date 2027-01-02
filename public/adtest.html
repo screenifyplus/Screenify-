@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Screenify+ ad diagnostic (temporary)</title>
+<title>Screenify+ ad diagnostic v2 (temporary)</title>
 <style>
   :root{color-scheme:dark}
   body{margin:0;background:#0e1116;color:#e8eaed;font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:24px}
@@ -12,23 +12,28 @@
   .sub{color:#9aa0a6;font-size:13px;margin-bottom:20px}
   .lanes{display:flex;gap:16px;flex-wrap:wrap}
   .lane{flex:1 1 320px;background:#161a21;border:1px solid #2a2f38;border-radius:12px;padding:16px}
-  .lane h2{font-size:15px;margin:0 0 10px;color:#8ab4f8}
+  .lane h2{font-size:15px;margin:0 0 4px;color:#8ab4f8}
+  .lane .desc{color:#9aa0a6;font-size:12px;margin:0 0 10px;word-break:break-all}
   .slot{min-height:260px;display:flex;align-items:center;justify-content:center;background:#0a0d12;border-radius:8px;overflow:hidden}
   .verdict{margin-top:10px;font-weight:700;font-size:15px;min-height:22px}
   .ok{color:#34d399}.bad{color:#f87171}.wait{color:#fbbf24}
   #final{margin-top:20px;background:#161a21;border:1px solid #2a2f38;border-radius:12px;padding:16px;font-size:16px;font-weight:700;min-height:24px}
   .meta{margin-top:14px;color:#9aa0a6;font-size:11px;word-break:break-all}
-  iframe.adframe{border:0;width:300px;height:250px;display:block}
+  iframe.adframe{border:0;width:300px;height:250px;display:block;background:#0a0d12}
+  .hint{margin-top:8px;color:#9aa0a6;font-size:12px}
 </style>
 </head>
 <body>
-<!-- TEMPORARY DIAGNOSTICS FILE — safe to delete from the site root after the ad issue is resolved. -->
-<h1>Ad diagnostic &mdash; Screenify+</h1>
+<!-- TEMPORARY DIAGNOSTICS FILE v2 — safe to delete from public/ after the ad issue is resolved.
+     v2 lane B tests the LIVE pipeline (https://ads.screenify.cv/banner.html in the exact
+     sandboxed iframe the site uses), replacing the obsolete about:srcdoc replica of v1. -->
+<h1>Ad diagnostic v2 &mdash; Screenify+</h1>
 <div class="sub" id="guard"></div>
 
 <div class="lanes">
   <div class="lane">
     <h2>A &mdash; direct paste (Adsterra's own instructions)</h2>
+    <p class="desc">Runs on this page's origin. Proves Adsterra delivers to this browser.</p>
     <div class="slot" id="slotA">
       <script>window.atOptions={key:'b2acc71d3e91acfc157112dc732a909e',format:'iframe',height:250,width:300,params:{}};</script>
       <script data-cfasync="false" src="https://bancadeltempoidea.org/22/b2acc71d3e91acfc157112dc732a909e"></script>
@@ -36,13 +41,15 @@
     <div class="verdict wait" id="verA">testing&hellip;</div>
   </div>
   <div class="lane">
-    <h2>B &mdash; sandboxed frame (exact replica of the site pipeline)</h2>
-    <div class="slot"><iframe id="frameB" class="adframe" scrolling="no" frameborder="0" sandbox="allow-scripts allow-forms" allow="autoplay; fullscreen; clipboard-write" title="Ad test B"></iframe></div>
+    <h2>B &mdash; live pipeline: ads.screenify.cv/banner.html</h2>
+    <p class="desc">Sandboxed iframe, byte-for-byte the site's own embedding (no allow-popups):</p>
+    <div class="slot"><iframe id="frameB" class="adframe" scrolling="no" frameborder="0" sandbox="allow-scripts allow-forms allow-same-origin" allow="autoplay; fullscreen; clipboard-write" title="Ad test B"></iframe></div>
     <div class="verdict wait" id="verB">testing&hellip;</div>
+    <div class="hint">If the frame shows the Screenify+ <b>language selector page</b>, the live worker is still the OLD build (no /banner.html endpoint) &mdash; upload <b>worker/index.js</b> and <b>src/app.js</b>.</div>
   </div>
 </div>
 
-<div id="final" class="wait">Final verdict in ~15 seconds&hellip;</div>
+<div id="final" class="wait">Final verdict in ~20 seconds&hellip;</div>
 <div class="meta" id="meta"></div>
 
 <script>
@@ -50,35 +57,35 @@
 try{window.open=function(){return null}}catch(e){}
 
 var K='b2acc71d3e91acfc157112dc732a909e', SRC='https://bancadeltempoidea.org/22/'+K;
+var BURL='https://ads.screenify.cv/banner.html?t=adtestB2';
 
 /* Origin guard: results are only valid on the real site origin. */
 var g=document.getElementById('guard');
-if(location.hostname!=='screenify.cv'){
-  g.textContent='WARNING: this page is NOT running on https://screenify.cv. Upload the file to the site root and open https://screenify.cv/adtest.html — results from any other origin are invalid.';
+if(location.hostname!=='screenify.cv'&&location.hostname!=='www.screenify.cv'){
+  g.textContent='WARNING: this page is NOT running on https://screenify.cv. Upload the file to public/ and open https://screenify.cv/adtest.html — results from any other origin are invalid.';
   g.style.color='#f87171';
 }else{
-  g.textContent='Running on https://screenify.cv. Leave this tab open for ~20 seconds. Do not click the banners during the test.';
+  g.textContent='Running on https://'+location.hostname+'. Leave this tab open for ~25 seconds. Do not click the banners during the test.';
 }
 
-/* Lane B: byte-for-byte replica of the site's sandboxed srcdoc banner (same sandbox flags, same verifier). */
-document.getElementById('frameB').srcdoc =
-  '<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:transparent;width:100%;height:100%;overflow:hidden}body{display:flex;align-items:center;justify-content:center}</style></head><body>'
-  +'<scr'+'ipt>window.atOptions={key:"'+K+'",format:"iframe",height:250,width:300,params:{}};</scr'+'ipt>'
-  +'<scr'+'ipt data-cfasync="false" src="'+SRC+'"></scr'+'ipt>'
-  +'<scr'+'ipt>(function(){function rep(ok,fin){try{parent.postMessage({spAd:{id:"B1",ok:!!ok,fin:!!fin}},"*")}catch(e){}}'
-  +'function chk(fin){var ok=false;try{ok=!!document.body.querySelector("iframe,img,ins,object,embed,video,canvas,a,button");}catch(e){ok=true}rep(ok,fin)}'
-  +'setTimeout(function(){chk(false)},5000);setTimeout(function(){chk(true)},12000);}())</scr'+'ipt>'
-  +'</body></html>';
+/* Lane B loads the REAL endpoint — exactly what the site's ad iframes load. */
+document.getElementById('frameB').src=BURL;
 
-var bDone=false;
+var bState='wait'; /* 'wait' | 'ok' | 'empty' | 'noreport' */
 window.addEventListener('message',function(e){
-  var d=e&&e.data; if(!d||!d.spAd||d.spAd.id!=='B1')return;
+  var d=e&&e.data; if(!d||!d.spAd||d.spAd.src!=='banner')return;
   var v=document.getElementById('verB');
-  if(d.spAd.ok){ bDone=true; v.textContent='B: BANNER SERVED inside the sandboxed frame'; v.className='verdict ok'; }
-  else if(d.spAd.fin){ bDone=true; v.textContent='B: EMPTY — sandboxed frame received nothing'; v.className='verdict bad'; }
+  if(d.spAd.ok){ bState='ok'; v.textContent='B: BANNER SERVED through ads.screenify.cv — new pipeline is LIVE'; v.className='verdict ok'; final(); }
+  else if(d.spAd.fin){ bState='empty'; v.textContent='B: endpoint live, but Adsterra filled NOTHING in the sandboxed frame'; v.className='verdict bad'; final(); }
 });
 setTimeout(function(){
-  if(!bDone){ var v=document.getElementById('verB'); v.textContent='B: NO REPORT (frame did not run)'; v.className='verdict bad'; final(true); }
+  if(bState==='wait'){
+    bState='noreport';
+    var v=document.getElementById('verB');
+    v.innerHTML='B: NO REPORT — the live worker does not serve /banner.html yet (old build deployed). The language page in the frame is the SPA fallback. Upload <b>worker/index.js</b> + <b>src/app.js</b>.';
+    v.className='verdict bad';
+  }
+  final();
 },20500);
 
 /* Lane A verdict at 12s, using the real HTTP status of the invoke script request. */
@@ -91,28 +98,27 @@ function httpOf(url){
 }
 setTimeout(function(){
   var slot=document.getElementById('slotA'), v=document.getElementById('verA');
-  var has=!!slot.querySelector('iframe,img,ins,object,embed,video,canvas,a,button');
+  var has=!!slot.querySelector('iframe,img,ins,object,embed,video,canvas');
   aRes={has:has,st:httpOf(SRC)};
   if(has){ v.textContent='A: BANNER SERVED (script '+aRes.st+', banner written)'; v.className='verdict ok'; }
   else{ v.textContent='A: EMPTY (script '+aRes.st+', no banner written)'; v.className='verdict bad'; }
-  setTimeout(function(){final(false)},1500);
+  final();
 },12000);
 
-function final(bTimedOut){
+var fShown=false;
+function final(){
+  if(fShown||!aRes)return;
+  if(bState==='wait')return; /* let lane B finish before judging */
+  fShown=true;
   var f=document.getElementById('final');
-  if(!aRes)return;
-  var A=aRes.has;
-  var bv=document.getElementById('verB');
-  var B=bv.className.indexOf('ok')>=0;
-  if(A&&B){ f.textContent='VERDICT: both lanes work. Adsterra is serving now — reload https://screenify.cv and banners will appear on the main site too (it was approval propagation delay). This test file can be deleted.'; f.className='ok'; return; }
-  if(A&&!B){ f.textContent='VERDICT: Adsterra serves your browser, but refuses the sandboxed frame the site uses. The delivery mode must be changed (popups will stay hard-blocked). Send this screenshot to the assistant.'; f.className='bad'; return; }
-  if(!A&&!B){
-    if(bTimedOut){ f.textContent='VERDICT: sandboxed frame never reported and direct lane shows script '+aRes.st+'. Send this screenshot to the assistant.'; f.className='bad'; return; }
-    f.textContent='VERDICT: Adsterra is not delivering into this browser yet (direct-lane script status: '+aRes.st+'). Either the unit is still warming up, or Adsterra support needs the key + this screenshot. The site itself is fine.'; f.className='bad'; return;
-  }
-  f.textContent='VERDICT: unusual combination — send this screenshot to the assistant.'; f.className='bad';
+  var A=aRes.has, B=(bState==='ok');
+  if(A&&B){ f.textContent='VERDICT: everything is live. Adsterra serves AND the new real-origin pipeline fills. Reload https://screenify.cv — banners appear on the main site. This test file can be deleted.'; f.className='ok'; return; }
+  if(A&&!B&&bState==='empty'){ f.textContent='VERDICT: the banner endpoint is live but Adsterra still refuses the sandboxed frame. Send this screenshot to the assistant (popups stay hard-blocked either way).'; f.className='bad'; return; }
+  if(A&&bState==='noreport'){ f.textContent='VERDICT: Adsterra serves your browser, but the live worker has no /banner.html endpoint yet. Upload worker/index.js + src/app.js (the fix exists but is not deployed), then re-run this page.'; f.className='bad'; return; }
+  if(!A&&B){ f.textContent='VERDICT: odd combination — the pipeline works but the direct lane stayed empty. Re-run in a moment or send a screenshot.'; f.className='bad'; return; }
+  f.textContent='VERDICT: Adsterra is not delivering into this browser yet (direct-lane script status: '+aRes.st+'). Either the unit is still warming up, or Adsterra support needs the key + this screenshot. The site itself is fine.'; f.className='bad';
 }
-document.getElementById('meta').textContent='origin: '+location.origin+'   |   UA: '+navigator.userAgent;
+document.getElementById('meta').textContent='origin: '+location.origin+'   |   lane B url: '+BURL+'   |   UA: '+navigator.userAgent;
 </script>
 </body>
 </html>
