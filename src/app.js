@@ -1342,12 +1342,21 @@ function adMsgHook(){
     const d=e&&e.data; if(!d||!d.spAd||!d.spAd.id)return;
     const fr=adTokens.get(d.spAd.id); if(!fr)return;
     if(d.spAd.ok){ adTokens.delete(d.spAd.id); return; }           /* filled — keep the banner */
-    if(d.spAd.fin){ adTokens.delete(d.spAd.id); const b=fr.closest('.ad-banner'); if(b)b.remove(); }
+    if(d.spAd.fin){ adTokens.delete(d.spAd.id);                     /* empty — retire it */
+      /* multi-frame slot: drop only the empty frame — its sibling may be filled;
+         when the LAST remaining frame comes back empty, remove the whole banner */
+      const wrap=fr.closest('.ad-wrap');
+      if(wrap&&wrap.querySelectorAll('.ad-frame').length>1){ fr.remove(); }
+      else{ const b=fr.closest('.ad-banner'); if(b)b.remove(); }
+    }
   });
 }
 function makeAdBanner(cls){
   const el=document.createElement('div'); el.className='ad-banner'+(cls?' '+cls:'');
-  el.innerHTML='<div class="ad-wrap"><span class="ad-mark">'+t('ad.label')+'</span><iframe class="ad-frame" scrolling="no" frameborder="0" sandbox="allow-scripts allow-forms allow-same-origin" allow="autoplay; fullscreen; clipboard-write" title="Advertisement"></iframe></div>';
+  /* two units per slot: side by side on desktop (fills the wide strip), the second
+     is display:none on phones (<700px) — and a hidden frame never even loads */
+  const FR='<iframe class="ad-frame" scrolling="no" frameborder="0" sandbox="allow-scripts allow-forms allow-same-origin" allow="autoplay; fullscreen; clipboard-write" title="Advertisement"></iframe>';
+  el.innerHTML='<div class="ad-wrap"><span class="ad-mark">'+t('ad.label')+'</span>'+FR+'<iframe class="ad-frame ad-frame-b" scrolling="no" frameborder="0" sandbox="allow-scripts allow-forms allow-same-origin" allow="autoplay; fullscreen; clipboard-write" title="Advertisement"></iframe></div>';
   return el;
 }
 function mountAdBanners(scope){
@@ -1356,12 +1365,23 @@ function mountAdBanners(scope){
     fr.setAttribute('data-adon','1');
     const token='t'+(++adSeq)+'_'+Math.floor(Math.random()*1e6);
     fr.setAttribute('data-adtok',token);
-    if(!adOb) adOb=new IntersectionObserver(es=>es.forEach(en=>{ if(en.isIntersecting){ adOb.unobserve(en.target); en.target.setAttribute('src',AD_FRAME_URL+'?t='+encodeURIComponent(en.target.getAttribute('data-adtok'))); } }),{rootMargin:'700px 0px'});
+    if(!adOb) adOb=new IntersectionObserver(es=>es.forEach(en=>{
+      if(!en.isIntersecting)return;
+      adOb.unobserve(en.target);
+      const f=en.target, tok=f.getAttribute('data-adtok');
+      f.setAttribute('src',AD_FRAME_URL+'?t='+encodeURIComponent(tok));
+      /* retire-timer armed only NOW, when the frame actually loads: frames hidden
+         by CSS (2nd banner on phones) never intersect — arming at registration
+         would wipe the whole slot on mobile before the visible frame reports */
+      setTimeout(function(){
+        if(!adTokens.has(tok))return; adTokens.delete(tok);
+        if(!f.isConnected)return;
+        const wrap=f.closest('.ad-wrap');
+        if(wrap&&wrap.querySelectorAll('.ad-frame').length>1){ f.remove(); }
+        else{ const b=f.closest('.ad-banner'); if(b)b.remove(); }
+      },20000);
+    }),{rootMargin:'700px 0px'});
     adTokens.set(token,fr);
-    setTimeout(function(){   /* no verdict at all (script/verifier dead) — retire the empty slot */
-      if(adTokens.has(token)){ const f=adTokens.get(token); adTokens.delete(token);
-        if(!f.isConnected)return; const b=f.closest('.ad-banner'); if(b)b.remove(); }
-    },20000);
     adOb.observe(fr);
   });
 }
