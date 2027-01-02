@@ -16,3 +16,9 @@ directory = "./dist"
 binding = "ASSETS"
 # unknown paths fall back to the app shell (index.html)
 not_found_handling = "single-page-application"
+# CRITICAL: the worker must run BEFORE any asset is served. Without this, the
+# asset layer answers ads.screenify.cv "/" and "/index.html" directly with the
+# app shell and the worker never runs — that is how the language page appeared
+# on the ads subdomain. With it, ads.* is fully controlled by worker/index.js:
+# banner.html into our frames, a placeholder for everything else.
+run_worker_first = true
