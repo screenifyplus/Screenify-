@@ -284,7 +284,7 @@ function pfEmbedStart(P){
     let done=false;
     const tmo=setTimeout(()=>{ if(done)return; done=true; pfEmbedTeardown(); res(false); },14000);
     ifr.addEventListener('load',()=>{ if(done)return; done=true; clearTimeout(tmo);
-      pfSpin(false); pfOSD(t('player.embedOsd')); res(true); });
+      pfSpin(false); res(true); });
     ifr.src=pfEmbedUrl(P);
     w.appendChild(ifr); w.hidden=false;
     PF.open=true; PF.started=true;
@@ -1028,7 +1028,7 @@ async function pfStartPipeline(){
   if(SRC_EMBED&&prefDub!=='ara'&&prefDub!=='tur'){
     let orig=''; try{ orig=await pfOrigLang(P.id,P.t); }catch(e2){}
     if(orig!=='ar'&&orig!=='tr'){
-      pfSpin(true,t('player.embedFetching'));
+      pfSpin(true,t('player.connecting'));
       if(await pfEmbedStart(P))return;
       pfSpin(true,t('player.fetching'));
     }
@@ -1207,7 +1207,7 @@ const NETFLIX_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="#E509
 const APPLE_SVG = `<svg viewBox="0 0 384 512" width="16" height="16" fill="#fff" style="margin-right:8px;"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>`;
 
 let HALAL_ON=false; try{HALAL_ON=localStorage.getItem('splus_halal')==='1';}catch(e){}
-const HALAL_RE=new RegExp('(\\bsex\\b|sexy|\\bporn\\b|nude|nudity|erotic|\\bxxx\\b|hentai|orgy|threesome|prostitut|brothel|stripper|masturbat|condom|blowjob|\\bgay\\b|lesbian|lgbt|homosexual|queer|transgender|\\bseks\\b|çıplak|eşcinsel|إباح|\\bجنس\\b|عاري|\\bمثلي\\b|شهوان|سكس)','i');
+const HALAL_RE=new RegExp('(\\bsex\\b|sexy|\\bporn\\b|nude|nudity|erotic|\\bxxx\\b|hentai|orgy|threesome|prostitut|brothel|stripper|masturbat|condom|blowjob|\\bgay\\b|lesbian|lgbt|homosexual|queer|transgender|\\bseks\\b|çıplak|eşcinsel|إباح|\\bجنس\\b|عاري|\\bمثلي\\b|شهوان|سكس|kissing|seduce|affair|lingerie|bikini|naked|topless|hooker|escort|fetish|incest|adulter|playboy|boobs|orgasm|foreplay)','i');
 function isBanned(tt, ov) {
   const title=(tt||'').toLowerCase(), ovq=(ov||'').toLowerCase();
   if(title.includes('hentai')||ovq.includes('hentai'))return true;
@@ -1353,10 +1353,15 @@ function adMsgHook(){
 }
 function makeAdBanner(cls){
   const el=document.createElement('div'); el.className='ad-banner'+(cls?' '+cls:'');
-  /* two units per slot: side by side on desktop (fills the wide strip), the second
-     is display:none on phones (<700px) — and a hidden frame never even loads */
-  const FR='<iframe class="ad-frame" scrolling="no" frameborder="0" sandbox="allow-scripts allow-forms allow-same-origin" allow="autoplay; fullscreen; clipboard-write" title="Advertisement"></iframe>';
-  el.innerHTML='<div class="ad-wrap"><span class="ad-mark">'+t('ad.label')+'</span>'+FR+'<iframe class="ad-frame ad-frame-b" scrolling="no" frameborder="0" sandbox="allow-scripts allow-forms allow-same-origin" allow="autoplay; fullscreen; clipboard-write" title="Advertisement"></iframe></div>';
+  /* four units per slot: 4 across on wide screens, 2 on tablets, 1 on phones —
+     hidden frames are display:none and IntersectionObserver never fires for them,
+     so smaller screens make zero wasted ad requests.
+     Click policy: allow-popups + allow-popups-to-escape-sandbox let a USER CLICK
+     open the advertiser page in a new tab. The ad still cannot touch this document
+     (it stays cross-origin) and cannot navigate our tab (no allow-top-navigation).
+     The CineSrc player iframe keeps its popup-free sandbox. */
+  const FR=(x)=>'<iframe class="ad-frame'+(x?' '+x:'')+'" scrolling="no" frameborder="0" sandbox="allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox" allow="autoplay; fullscreen; clipboard-write" title="Advertisement"></iframe>';
+  el.innerHTML='<div class="ad-wrap"><span class="ad-mark">'+t('ad.label')+'</span>'+FR('')+FR('ad-frame-b')+FR('ad-frame-c')+FR('ad-frame-d')+'</div>';
   return el;
 }
 function mountAdBanners(scope){
@@ -1564,6 +1569,9 @@ async function loadHub(hubId, skipRoute=false){
 
   const c=document.getElementById('rows'); c.innerHTML='';
   const rowsToLoad=(hubId==='home'?userLayout.filter(r=>r.vis).map(r=>r.id):cfg.rows).filter(id=>!(HALAL_ON&&(id==='horror'||id==='romance_mov')));
+  /* Continue Watching is ALWAYS the first row — a saved layout order from the
+     settings editor used to drop it wherever it pleased (looked "random") */
+  const _ci=rowsToLoad.indexOf('cont'); if(_ci>0){ rowsToLoad.splice(_ci,1); rowsToLoad.unshift('cont'); }
 
   let adPos=0, adGap=0; const AD_GAPS=[2,3];
   rowsToLoad.forEach((rId, ri)=>{ 
@@ -1965,8 +1973,11 @@ function halalSetPin(){
   else { PIN_MODE='set'; pinModalShow(t('halal.pinTitle'),t('halal.pinConfirm')); }
 }
 function halalToggle(){
-  if(HALAL_ON){ pinAsk(null,t('halal.pinEnter'),()=>{ HALAL_ON=false; try{localStorage.setItem('splus_halal','0');}catch(e){} renderHalalSw(); loadHub(currentHub,true); toast(t('toast.saved')); }); }
-  else { if(!localStorage.getItem('splus_hpin')){ toast(t('halal.pinNeed')); halalSetPin(); return; } HALAL_ON=true; try{localStorage.setItem('splus_halal','1');}catch(e){} renderHalalSw(); loadHub(currentHub,true); toast(t('toast.saved')); }
+  const apply=(on)=>{ HALAL_ON=on; try{localStorage.setItem('splus_halal',on?'1':'0');}catch(e){} renderHalalSw(); loadHub(currentHub,true); toast(t('toast.saved')); };
+  if(HALAL_ON){ /* turning OFF: the PIN (if one was set) guards the way back */
+    if(localStorage.getItem('splus_hpin')) pinAsk(null,t('halal.pinEnter'),()=>apply(false)); else apply(false);
+  }
+  else apply(true); /* turning ON: instant — no PIN setup blocking the switch */
 }
 function renderHalalSw(){ const sw=document.getElementById('halal-sw'); if(sw)sw.classList.toggle('on',HALAL_ON); }
 function pinModalShow(title,msg){ document.getElementById('pin-title').textContent=title||''; document.getElementById('pin-msg').textContent=msg||''; document.getElementById('pin-err').style.display='none'; document.getElementById('pin-inp').value=''; document.getElementById('pin-modal').classList.add('on'); setTimeout(()=>{const i=document.getElementById('pin-inp'); if(i)i.focus();},100); }
